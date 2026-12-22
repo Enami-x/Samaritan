@@ -4,6 +4,7 @@ import json
 import sqlite3
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -29,15 +30,29 @@ def candidate_sources(directory):
 
 
 def run_fixture(variant, work, action, payload, *, sources=None):
+    """Return the app's error when it crashes on a delivery, which is app behavior the checks judge.
+
+    Anything else that stops the app, including a crash while seeding, leaves nothing to judge.
+    """
     app, webhook = sources or (FIXTURES / "order_app.py", FIXTURES / variant / "webhook.py")
     try:
-        subprocess.run(
+        process = subprocess.run(
             [sys.executable, "-I", str(app), str(webhook), action],
-            input=json.dumps(payload), text=True, capture_output=True, check=True,
+            input=json.dumps(payload), text=True, capture_output=True,
             env={}, cwd=work, timeout=10,
         )
     except (OSError, subprocess.SubprocessError):
         raise ProofBlocked(f"The {variant} fixture could not complete {action}.") from None
+    if process.returncode == 0:
+        return None
+    if action == "deliver" and process.returncode > 0:
+        lines = process.stderr.strip().splitlines()
+        return lines[-1][:200] if lines else f"exit code {process.returncode}"
+    raise ProofBlocked(f"The {variant} fixture could not complete {action}.")
+
+
+def _with_error(observed, error):
+    return observed if error is None else {**observed, "app_error": error}
 
 
 def snapshot(db, order):
@@ -86,16 +101,24 @@ def invalid_events(order):
 
 
 def _reject_invalid_events(variant, work, *, sources):
-    """Deliver each invalid event to its own fresh pending order; none may change app state."""
+    """Deliver each invalid event to its own fresh pending order; none may change or crash the app."""
     order = {**_order(variant, "invalid"), "intent": "pi_samaritan_invalid_" + uuid4().hex}
-    cases, observed = {}, {}
-    for label, event in invalid_events(order).items():
+
+    def deliver(case):
+        label, event = case
         directory = Path(work) / "invalid" / label
         directory.mkdir(parents=True)
         run_fixture(variant, directory, "seed", order, sources=sources)
-        run_fixture(variant, directory, "deliver", event, sources=sources)
-        observed[label] = snapshot(directory / "orders.sqlite3", order)
-        cases[label] = "ignored" if app_matches(observed[label], order, "pending", orders=1) else "accepted"
+        error = run_fixture(variant, directory, "deliver", event, sources=sources)
+        state = snapshot(directory / "orders.sqlite3", order)
+        unchanged = app_matches(state, order, "pending", orders=1)
+        outcome = "accepted" if not unchanged else "crashed" if error else "ignored"
+        return label, outcome, _with_error(state, error)
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        results = list(pool.map(deliver, invalid_events(order).items()))
+    cases = {label: outcome for label, outcome, _ in results}
+    observed = {label: state for label, _, state in results}
     return check("app.rejects_invalid_events", all(result == "ignored" for result in cases.values()),
                  {"cases": cases, "state_after": observed})
 
@@ -107,8 +130,7 @@ def _deliver(provider, variant, work, payment, order, *, sources, declined=False
     event = authenticated_event(provider.event(payment, event_type))
     if not event_matches(event, order, event_type, status, amount):
         raise ProofBlocked(f"The provider event did not match the expected {event_type} for the order.")
-    run_fixture(variant, work, "deliver", event, sources=sources)
-    return event
+    return event, run_fixture(variant, work, "deliver", event, sources=sources)
 
 
 def verify(provider, variant, *, candidate_dir=None):
@@ -131,23 +153,24 @@ def verify(provider, variant, *, candidate_dir=None):
                 and app_matches(before_decline, decline, "pending")
             ), {"success_order": before_success, "declined_order": before_decline}))
 
-            event = _deliver(provider, variant, work, paid_payment, success, sources=sources)
+            event, error = _deliver(provider, variant, work, paid_payment, success, sources=sources)
             after_success = snapshot(db, success)
-            checks.append(check("app.success", app_matches(
+            checks.append(check("app.success", error is None and app_matches(
                 after_success, success, "paid", (event["id"],),
-            ), {"delivered_event": event["id"], **after_success}))
+            ), _with_error({"delivered_event": event["id"], **after_success}, error)))
 
-            run_fixture(variant, work, "deliver", event, sources=sources)
+            error = run_fixture(variant, work, "deliver", event, sources=sources)
             after_replay = snapshot(db, success)
-            checks.append(check("app.duplicate", after_replay == after_success, after_replay))
+            checks.append(check("app.duplicate", error is None and after_replay == after_success,
+                                _with_error(after_replay, error)))
 
-            decline_event = _deliver(provider, variant, work, declined_payment, decline,
+            decline_event, error = _deliver(provider, variant, work, declined_payment, decline,
                                      sources=sources, declined=True)
             after_decline = snapshot(db, decline)
-            checks.append(check("app.decline", (
+            checks.append(check("app.decline", error is None and (
                 after_decline == {**before_decline, "fulfillment_count": after_replay["fulfillment_count"]}
                 and snapshot(db, success) == after_replay
-            ), {"delivered_event": decline_event["id"], **after_decline}))
+            ), _with_error({"delivered_event": decline_event["id"], **after_decline}, error)))
 
             checks.append(_reject_invalid_events(variant, work, sources=sources))
 

@@ -9,7 +9,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from .state import Blocked
+from .state import Blocked, Retryable
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -19,7 +19,12 @@ def worker_call(executable):
     try:
         yield
     except (OSError, subprocess.TimeoutExpired) as exc:
-        raise Blocked(f"Could not run {executable}: {exc.__class__.__name__}.") from None
+        raise Retryable(f"Could not run {executable}: {exc.__class__.__name__}.") from None
+
+
+def run_child(command, **options):
+    """Run in a separate session, so a terminal Ctrl-C reaches the orchestrator but not its child."""
+    return subprocess.run(command, capture_output=True, start_new_session=True, **options)
 
 
 def worker_env():
@@ -29,7 +34,7 @@ def worker_env():
 def omega(case, role, *, prompt=None, candidate=None, receipt=None):
     launcher = shutil.which("omega")
     if launcher is None:
-        raise Blocked("The installed Omega CLI is not on PATH.")
+        raise Retryable("The installed Omega CLI is not on PATH.")
     request = {"role": role, "installation": str(Path(launcher).resolve().parent)}
     if role == "investigator":
         request["input"] = prompt
@@ -41,9 +46,9 @@ def omega(case, role, *, prompt=None, candidate=None, receipt=None):
     env.pop("OPENAI_API_KEY", None)
     env["OMEGA_NO_LIVING_LEARNING"] = "1"
     with TemporaryDirectory(prefix=f"samaritan-omega-{role}-") as work, worker_call("Omega"):
-        process = subprocess.run(
+        process = run_child(
             ["node", str(ROOT / "repair/omega-proof.mjs")], cwd=work, env=env,
-            input=json.dumps(request), encoding="utf-8", capture_output=True, timeout=150,
+            input=json.dumps(request), encoding="utf-8", timeout=150,
         )
     case.text(f"omega-{role}.jsonl", process.stdout)
     case.text(f"omega-{role}.stderr.log", process.stderr)
@@ -55,20 +60,19 @@ def omega(case, role, *, prompt=None, candidate=None, receipt=None):
     finish = next((event for event in reversed(events) if event.get("type") == "run.finished"), {})
     if process.returncode != 0 or finish.get("status") != "completed" or not start.get("run_id"):
         error = finish.get("error") or f"see omega-{role}.stderr.log"
-        raise Blocked(f"Omega {role} exited {process.returncode}: {error}")
+        raise Retryable(f"Omega {role} exited {process.returncode}: {error}")
     return start["run_id"], finish.get("output", "")
 
 
 def repair_with_tirion(case, directory):
     with worker_call("Tirion"):
-        process = subprocess.run(
+        process = run_child(
             ["tirion", "--mode", "build", "--access", "workspace", "--shell-sandbox", "required",
              "--ephemeral", "--no-subagents", "--no-memory-auto-save", "--allow-tool", "read_slice",
              "--allow-tool", "apply_patch", "--allow-tool", "grep", "--allow-tool", "glob",
              "--max-model-requests", "12", "--prompt-permission-mode", "fail-on-ask",
              "--format", "result-json", "--timeout", "240", "--prompt", "@repair-brief.md"],
-            cwd=directory, env=worker_env(), stdin=subprocess.DEVNULL, capture_output=True,
-            text=True, timeout=270,
+            cwd=directory, env=worker_env(), stdin=subprocess.DEVNULL, text=True, timeout=270,
         )
     case.text("tirion.result.json", process.stdout)
     case.text("tirion.stderr.log", process.stderr)
@@ -78,5 +82,5 @@ def repair_with_tirion(case, directory):
         result = {}
     if process.returncode != 0 or result.get("exit_code") != 0 or not result.get("model_steps"):
         error = result.get("error") or "see tirion.stderr.log"
-        raise Blocked(f"Tirion exited {process.returncode}: {error}")
+        raise Retryable(f"Tirion exited {process.returncode}: {error}")
     return {"model_steps": result["model_steps"], "tool_calls": result.get("tools", {}).get("calls")}

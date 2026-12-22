@@ -7,7 +7,8 @@ from unittest.mock import patch
 
 from repair.state import Blocked, Case, STAGES, digest
 from repair.workers import ROOT, omega
-from repair.workflow import BASE_FILES, baseline, parse_report, run_case
+from repair.scenarios import SCENARIOS
+from repair.workflow import API_DOC, baseline, parse_report, run_case
 from verifier.proof import CHECK_NAMES
 
 
@@ -26,21 +27,26 @@ class RepairCheckpointTests(unittest.TestCase):
         self.assertEqual(child.call_args.args[0], ["node", str(ROOT / "repair/omega-proof.mjs")])
         self.assertEqual(json.loads(child.call_args.kwargs["input"])["input"], prompt)
         self.assertNotIn("OPENAI_API_KEY", child.call_args.kwargs["env"])
+        self.assertIs(child.call_args.kwargs["start_new_session"], True)
 
     def test_baseline_is_genuine_failing_evidence(self):
         with TemporaryDirectory() as directory:
             case = Case(Path(directory), "baseline-check")
+            scenario = SCENARIOS["wrong-event-name"]
             with case.locked():
-                stage = baseline(case)
-                self.assertEqual(stage["failed_check"], "app.success")
-                failure = case.load("baseline-failure.json")
+                (case.path / "source").mkdir()
+                for name, text in scenario.sources().items():
+                    (case.path / "source" / name).write_text(text)
+                stage = baseline(case, scenario)
+                self.assertEqual(stage["failed_checks"], ["app.success"])
+                failure, = case.load("baseline-failure.json")
                 self.assertIs(failure["passed"], False)
                 self.assertEqual(failure["observed"]["order"][-1], "pending")
 
     def test_restart_uses_the_patch_checkpoint_without_repeating_stages(self):
         with TemporaryDirectory() as directory:
             case = Case(Path(directory), "restart-check")
-            patch_hash = digest(BASE_FILES)
+            patch_hash = digest((API_DOC,))
             with (case.locked(), patch("repair.workflow.investigate", return_value={}) as investigate,
                   patch("repair.workflow.build", return_value={"candidate_sha256": patch_hash}) as build,
                   patch("repair.workflow.wait_for_stop", side_effect=SystemExit(143)),

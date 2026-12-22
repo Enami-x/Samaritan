@@ -11,11 +11,19 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 
-STAGES = ("baseline", "investigation", "patch", "verification")
+STAGES = ("baseline", "investigation", "patch", "verification", "sandbox")  # The last needs the Stripe provider.
 
 
 class Blocked(Exception):
     """A run cannot advance with current evidence or access."""
+
+
+class Retryable(Blocked):
+    """A tool or agent did not deliver; the same stage may work later without a human."""
+
+
+class NotReproduced(Blocked):
+    """The customer's app passed every check, so there is no failure to repair."""
 
 
 def timestamp():

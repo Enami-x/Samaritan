@@ -86,6 +86,19 @@ class ProofTests(unittest.TestCase):
             cases = next(c for c in result["checks"] if c["check"] == "app.rejects_invalid_events")["observed"]["cases"]
             self.assertEqual({label for label, outcome in cases.items() if outcome == "accepted"}, accepted)
 
+    def test_crash_on_delivery_is_a_failed_check_with_its_error(self):
+        with TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            copyfile(FIXTURES / "order_app.py", directory / "order_app.py")
+            (directory / "webhook.py").write_text("def on_event(event, fulfill):\n    raise RuntimeError('boom')\n")
+            result = verify(OfflineProvider(), "candidate", candidate_dir=directory)
+        checks = {c["check"]: c for c in result["checks"]}
+        self.assertEqual(result["status"], "fail")
+        self.assertEqual({name for name, c in checks.items() if not c["passed"]},
+                         {"app.success", "app.duplicate", "app.decline", "app.rejects_invalid_events"})
+        self.assertEqual(checks["app.success"]["observed"]["app_error"], "RuntimeError: boom")
+        self.assertEqual(set(checks["app.rejects_invalid_events"]["observed"]["cases"].values()), {"crashed"})
+
     def test_incomplete_candidate_does_not_fall_back_to_a_fixture(self):
         with TemporaryDirectory() as tmp:
             result = verify(OfflineProvider(), "candidate", candidate_dir=tmp)
@@ -133,6 +146,7 @@ class ProofTests(unittest.TestCase):
         raw["data"]["object"]["metadata"]["unrelated"] = "private-value"
         event = authenticated_event(raw)
         with TemporaryDirectory() as tmp, patch("verifier.proof.subprocess.run") as child:
+            child.return_value.returncode = 0
             run_fixture("fixed", tmp, "deliver", event)
         self.assertEqual(child.call_args.args[0][2:], [
             str(FIXTURES / "order_app.py"), str(FIXTURES / "fixed/webhook.py"), "deliver",
