@@ -4,6 +4,7 @@ import difflib
 import json
 import os
 import signal
+import subprocess
 import sys
 from contextlib import nullcontext
 from pathlib import Path
@@ -12,7 +13,7 @@ from tempfile import TemporaryDirectory
 from verifier.proof import CANDIDATE_FILES, CHECK_NAMES, EXPECTED_BASELINE_FAILURE, candidate_sources
 
 from .state import Blocked, STAGES, atomic_write, digest
-from .workers import ROOT, invoke, omega, repair_with_tirion
+from .workers import ROOT, omega, repair_with_tirion, worker_call
 
 
 BASE_FILES = (ROOT / "fixtures/order_app.py", ROOT / "fixtures/broken/webhook.py")
@@ -33,8 +34,11 @@ def parse_report(report, fixture, status):
 
 
 def baseline(case):
-    process = invoke([sys.executable, "-m", "verifier", "--provider", "offline", "--fixture", "broken"],
-                     ROOT, 90, env={})
+    with worker_call("baseline verifier"):
+        process = subprocess.run(
+            [sys.executable, "-m", "verifier", "--provider", "offline", "--fixture", "broken"],
+            cwd=ROOT, env={}, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=90,
+        )
     case.text("baseline.json", process.stdout)
     if process.returncode != 1:
         raise Blocked(f"Broken baseline should exit 1; got {process.returncode}.")
@@ -56,7 +60,7 @@ def investigate(case):
         f"Stripe reference:\n{API_DOC.read_text(encoding='utf-8')}\n\n"
         f"Customer webhook.py:\n{BASE_FILES[1].read_text(encoding='utf-8')}"
     )
-    run_id, brief = omega(case, "investigator", "You investigate broken API integrations.", prompt)
+    run_id, brief = omega(case, "investigator", prompt=prompt)
     if not isinstance(brief, str) or not brief.strip():
         raise Blocked("Omega did not produce a repair brief.")
     case.text("repair-brief.md", brief.rstrip() + "\n")
@@ -101,9 +105,7 @@ def prove(case, saved_hash):
         raise Blocked("Saved candidate no longer matches the patch checkpoint.")
     with TemporaryDirectory(prefix="samaritan-proof-receipt-") as temporary:
         receipt = Path(temporary) / "receipt.json"
-        run_id, note = omega(case, "verifier", "You trigger the independent verifier; do not guess its result.",
-                             "Call samaritan_verify_candidate now with no arguments. Then report its status.",
-                             candidate=candidate, receipt=receipt)
+        run_id, note = omega(case, "verifier", candidate=candidate, receipt=receipt)
         if not receipt.is_file():
             raise Blocked("Omega did not run the independent verification tool.")
         result = json.loads(receipt.read_text(encoding="utf-8"))

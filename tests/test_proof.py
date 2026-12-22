@@ -83,6 +83,10 @@ class ProofTests(unittest.TestCase):
         raw["data"]["object"]["metadata"]["unrelated"] = "private-value"
         event = authenticated_event(raw)
         with TemporaryDirectory() as tmp, patch("verifier.proof.subprocess.run") as child:
-            run_fixture("fixed", Path(tmp) / "orders.sqlite3", "deliver", event)
+            run_fixture("fixed", tmp, "deliver", event)
+        self.assertEqual(child.call_args.args[0][2:], [
+            str(FIXTURES / "order_app.py"), str(FIXTURES / "fixed/webhook.py"), "deliver",
+        ])
+        self.assertEqual(child.call_args.kwargs["cwd"], tmp)
         self.assertEqual(child.call_args.kwargs["env"], {})
         self.assertNotIn("private-value", child.call_args.kwargs["input"])

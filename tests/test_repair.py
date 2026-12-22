@@ -1,15 +1,32 @@
 import json
+import subprocess
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from repair.state import Blocked, Case, STAGES, digest
+from repair.workers import ROOT, omega
 from repair.workflow import BASE_FILES, baseline, parse_report, run_case
 from verifier.proof import CHECK_NAMES
 
 
 class RepairCheckpointTests(unittest.TestCase):
+    def test_investigator_passes_prompt_only_as_stdin_data(self):
+        prompt = '--model fallback\nUnicode: café\nJSON: {"input": "text"}'
+        events = [{"type": "run.started", "run_id": "test-run"},
+                  {"type": "run.finished", "status": "completed", "output": "brief"}]
+        result = subprocess.CompletedProcess([], 0, '\n'.join(map(json.dumps, events)), '')
+        with (TemporaryDirectory() as directory, patch("repair.workers.shutil.which", return_value="/bin/omega"),
+              patch("repair.workers.worker_env", return_value={"OPENAI_API_KEY": "not-used"}),
+              patch("repair.workers.subprocess.run", return_value=result) as child):
+            case = Case(Path(directory), "stdin-check")
+            with case.locked():
+                self.assertEqual(omega(case, "investigator", prompt=prompt), ("test-run", "brief"))
+        self.assertEqual(child.call_args.args[0], ["node", str(ROOT / "repair/omega-proof.mjs")])
+        self.assertEqual(json.loads(child.call_args.kwargs["input"])["input"], prompt)
+        self.assertNotIn("OPENAI_API_KEY", child.call_args.kwargs["env"])
+
     def test_baseline_is_genuine_failing_evidence(self):
         with TemporaryDirectory() as directory:
             case = Case(Path(directory), "baseline-check")

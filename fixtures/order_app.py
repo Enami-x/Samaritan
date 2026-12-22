@@ -39,9 +39,10 @@ def fulfill(db, event):
 
 
 def main():
-    handler, database, action = sys.argv[1:]
+    handler, action = sys.argv[1:]
     payload = json.load(sys.stdin)
-    with closing(sqlite3.connect(database)) as db, db:
+    # The verifier runs this process in a fresh working directory for each proof.
+    with closing(sqlite3.connect("orders.sqlite3")) as db, db:
         if action == "seed":
             initialize(db, payload)
         elif action == "deliver":

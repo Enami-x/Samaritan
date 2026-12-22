@@ -25,7 +25,7 @@ Offline reports say `offline-test-double`. Stripe mode never falls back to the t
 
 ## Run and resume an automated repair
 
-Requires the installed `@future-agi/omega` CLI 1.9.0, Node.js 22.18+, and `tirion` on `PATH`, an existing Omega OpenAI OAuth login with access to `gpt-5.6-terra`, and a working Tirion build model. The investigator runs through `omega run`. The proof agent uses the same installation's Omega runtime and OAuth resolver to register only the independent verification tool; it does not change the login or global MCP settings. No Stripe key is used. If the outer shell confines Tirion's state directory, the headless launch needs access to its own workspace state; a blocked launch is not counted as a repair.
+Requires the installed `@future-agi/omega` CLI 1.9.0, Node.js 22.18+, and `tirion` on `PATH`, an existing Omega OpenAI OAuth login with access to `gpt-5.6-terra`, and a working Tirion build model. Both agents use the installed Omega runtime and its OpenAI OAuth resolver without changing the login or global MCP settings. The investigator receives its input as JSON over stdin, not as command-line arguments. Only the proof agent can invoke the independent verifier. No Stripe key is used. If the outer shell confines Tirion's state directory, the headless launch needs access to its own workspace state; a blocked launch is not counted as a repair.
 
 ```sh
 python3 -m repair --case payment-webhook-demo

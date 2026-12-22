@@ -28,13 +28,13 @@ def candidate_sources(directory):
     return tuple(path.resolve() for path in sources)
 
 
-def run_fixture(variant, db, action, payload, *, sources=None):
+def run_fixture(variant, work, action, payload, *, sources=None):
     app, webhook = sources or (FIXTURES / "order_app.py", FIXTURES / variant / "webhook.py")
     try:
         subprocess.run(
-            [sys.executable, "-I", str(app), str(webhook), str(db), action],
+            [sys.executable, "-I", str(app), str(webhook), action],
             input=json.dumps(payload), text=True, capture_output=True, check=True,
-            env={}, cwd=db.parent, timeout=10,
+            env={}, cwd=work, timeout=10,
         )
     except (OSError, subprocess.SubprocessError):
         raise ProofBlocked(f"The {variant} fixture could not complete {action}.") from None
@@ -59,14 +59,14 @@ def _order(variant, label):
     return {"id": f"samaritan-{variant}-{label}-{uuid4().hex}", "amount": 1250, "currency": "usd"}
 
 
-def _deliver(provider, variant, db, payment, order, *, sources, declined=False):
+def _deliver(provider, variant, work, payment, order, *, sources, declined=False):
     event_type = "payment_intent.payment_failed" if declined else "payment_intent.succeeded"
     status = "requires_payment_method" if declined else "succeeded"
     amount = 0 if declined else order["amount"]
     event = authenticated_event(provider.event(payment, event_type))
     if not event_matches(event, order, event_type, status, amount):
         raise ProofBlocked(f"The provider event did not match the expected {event_type} for the order.")
-    run_fixture(variant, db, "deliver", event, sources=sources)
+    run_fixture(variant, work, "deliver", event, sources=sources)
     return event
 
 
@@ -83,24 +83,24 @@ def verify(provider, variant, *, candidate_dir=None):
             declined_payment = provider.attempt(decline, True)
             for order, payment in ((success, paid_payment), (decline, declined_payment)):
                 order["intent"] = payment[0]
-                run_fixture(variant, db, "seed", order, sources=sources)
+                run_fixture(variant, work, "seed", order, sources=sources)
             before_success, before_decline = snapshot(db, success), snapshot(db, decline)
             checks.append(check("app.pending_before_delivery", (
                 app_matches(before_success, success, "pending")
                 and app_matches(before_decline, decline, "pending")
             ), {"success_order": before_success, "declined_order": before_decline}))
 
-            event = _deliver(provider, variant, db, paid_payment, success, sources=sources)
+            event = _deliver(provider, variant, work, paid_payment, success, sources=sources)
             after_success = snapshot(db, success)
             checks.append(check("app.success", app_matches(
                 after_success, success, "paid", (event["id"],),
             ), {"delivered_event": event["id"], **after_success}))
 
-            run_fixture(variant, db, "deliver", event, sources=sources)
+            run_fixture(variant, work, "deliver", event, sources=sources)
             after_replay = snapshot(db, success)
             checks.append(check("app.duplicate", after_replay == after_success, after_replay))
 
-            decline_event = _deliver(provider, variant, db, declined_payment, decline,
+            decline_event = _deliver(provider, variant, work, declined_payment, decline,
                                      sources=sources, declined=True)
             after_decline = snapshot(db, decline)
             checks.append(check("app.decline", (

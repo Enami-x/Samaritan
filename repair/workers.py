@@ -5,6 +5,7 @@ import os
 import shutil
 import subprocess
 import sys
+from contextlib import contextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -12,42 +13,38 @@ from .state import Blocked
 
 
 ROOT = Path(__file__).resolve().parents[1]
-MODEL = "gpt-5.6-terra"
 
-
-def invoke(command, cwd, timeout, *, env=None):
+@contextmanager
+def worker_call(executable):
     try:
-        return subprocess.run(command, cwd=cwd, env=env, stdin=subprocess.DEVNULL,
-                              capture_output=True, text=True, timeout=timeout)
+        yield
     except (OSError, subprocess.TimeoutExpired) as exc:
-        raise Blocked(f"Could not run {command[0]}: {exc.__class__.__name__}.") from None
+        raise Blocked(f"Could not run {executable}: {exc.__class__.__name__}.") from None
 
 
 def worker_env():
     return {key: value for key, value in os.environ.items() if not key.startswith("STRIPE_")}
 
 
-def omega(case, role, instructions, prompt, *, candidate=None, receipt=None):
-    with TemporaryDirectory(prefix=f"samaritan-omega-{role}-") as work:
-        directory = Path(work)
-        spec = {"id": f"samaritan-{role}", "name": f"Samaritan {role}", "model": MODEL,
-                "instructions": instructions, "tools": []}
-        env = worker_env()
-        env.pop("OPENAI_API_KEY", None)
-        env["OMEGA_NO_LIVING_LEARNING"] = "1"
-        if candidate is None:
-            (directory / "omega.agent.json").write_text(json.dumps(spec), encoding="utf-8")
-            command = ["omega", "run", "--spec", "omega.agent.json", "--backend", "openai", "--model", MODEL,
-                       "--no-route-policy", "--no-context-repair-policy", "--no-learned-skills", "--events",
-                       "--no-mcp", "--input", prompt]
-        else:
-            launcher = shutil.which("omega")
-            if launcher is None:
-                raise Blocked("The installed Omega CLI is not on PATH.")
-            installation = Path(launcher).resolve().parent
-            command = ["node", str(ROOT / "repair/omega-proof.mjs"), str(installation), MODEL,
-                       sys.executable, str(candidate), str(receipt)]
-        process = invoke(command, directory, 150, env=env)
+def omega(case, role, *, prompt=None, candidate=None, receipt=None):
+    launcher = shutil.which("omega")
+    if launcher is None:
+        raise Blocked("The installed Omega CLI is not on PATH.")
+    request = {"role": role, "installation": str(Path(launcher).resolve().parent)}
+    if role == "investigator":
+        request["input"] = prompt
+    elif role == "verifier":
+        request.update(python=sys.executable, candidate=str(candidate), receipt=str(receipt))
+    else:
+        raise Blocked("Unknown Omega worker role.")
+    env = worker_env()
+    env.pop("OPENAI_API_KEY", None)
+    env["OMEGA_NO_LIVING_LEARNING"] = "1"
+    with TemporaryDirectory(prefix=f"samaritan-omega-{role}-") as work, worker_call("Omega"):
+        process = subprocess.run(
+            ["node", str(ROOT / "repair/omega-proof.mjs")], cwd=work, env=env,
+            input=json.dumps(request), encoding="utf-8", capture_output=True, timeout=150,
+        )
     case.text(f"omega-{role}.jsonl", process.stdout)
     case.text(f"omega-{role}.stderr.log", process.stderr)
     try:
@@ -63,12 +60,16 @@ def omega(case, role, instructions, prompt, *, candidate=None, receipt=None):
 
 
 def repair_with_tirion(case, directory):
-    command = ["tirion", "--cd", str(directory), "--mode", "build", "--access", "workspace",
-               "--shell-sandbox", "required", "--ephemeral", "--no-subagents", "--no-memory-auto-save",
-               "--allow-tool", "read_slice", "--allow-tool", "apply_patch", "--allow-tool", "grep",
-               "--allow-tool", "glob", "--max-model-requests", "12", "--prompt-permission-mode", "fail-on-ask",
-               "--format", "result-json", "--timeout", "240", "--prompt", "@repair-brief.md"]
-    process = invoke(command, directory, 270, env=worker_env())
+    with worker_call("Tirion"):
+        process = subprocess.run(
+            ["tirion", "--mode", "build", "--access", "workspace", "--shell-sandbox", "required",
+             "--ephemeral", "--no-subagents", "--no-memory-auto-save", "--allow-tool", "read_slice",
+             "--allow-tool", "apply_patch", "--allow-tool", "grep", "--allow-tool", "glob",
+             "--max-model-requests", "12", "--prompt-permission-mode", "fail-on-ask",
+             "--format", "result-json", "--timeout", "240", "--prompt", "@repair-brief.md"],
+            cwd=directory, env=worker_env(), stdin=subprocess.DEVNULL, capture_output=True,
+            text=True, timeout=270,
+        )
     case.text("tirion.result.json", process.stdout)
     case.text("tirion.stderr.log", process.stderr)
     try:
