@@ -59,7 +59,7 @@ try {
   if (isVerifier) {
     tools.register(defineTool({
       name,
-      description: 'Run the six independent checks on the saved candidate. Takes no arguments.',
+      description: 'Run the seven independent checks on the saved candidate. Takes no arguments.',
       inputSchema: { type: 'object', properties: {}, additionalProperties: false },
       async execute() {
         log('tool.started', { tool: name });

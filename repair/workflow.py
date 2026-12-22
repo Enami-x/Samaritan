@@ -29,7 +29,7 @@ def parse_report(report, fixture, status):
     checks = results[0].get("checks", [])
     if tuple(item.get("check") for item in checks) != CHECK_NAMES or any(
             type(item.get("passed")) is not bool for item in checks):
-        raise Blocked(f"The {fixture} report does not contain the six independent checks.")
+        raise Blocked(f"The {fixture} report does not contain the seven independent checks.")
     return checks
 
 

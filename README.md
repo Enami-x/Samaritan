@@ -1,6 +1,6 @@
 # Samaritan
 
-Samaritan rescues stalled API integrations. The independent verifier runs the same six deterministic checks against a known baseline, a reference implementation, or a generated candidate. The one-case repair workflow uses Omega to investigate and trigger proof and Tirion to edit a separate customer-app copy. SonarQube and the product UI are not wired up.
+Samaritan rescues stalled API integrations. The independent verifier runs the same seven deterministic checks against a known baseline, a reference implementation, or a generated candidate. The one-case repair workflow uses Omega to investigate and trigger proof and Tirion to edit a separate customer-app copy. SonarQube and the product UI are not wired up.
 
 ## Reproduce the case
 
@@ -44,7 +44,39 @@ Reports and UTC checkpoint logs are under `evidence/<case>/`: `baseline.json`, `
 python3 -m verifier --provider offline --candidate-dir evidence/payment-webhook-demo/candidate
 ```
 
-The flow accepts only the intended baseline failure and all six passing candidate checks. Exit codes: `0` verified, `1` candidate failed checks, `2` blocked. This milestone executes synthetic source only; the worker-tool restriction is not a general security boundary for arbitrary customer code.
+The flow accepts only the intended baseline failure and all seven passing candidate checks. Exit codes: `0` verified, `1` candidate failed checks, `2` blocked. This milestone executes synthetic source only; the worker-tool restriction is not a general security boundary for arbitrary customer code.
+
+## Overnight queue
+
+The queue currently runs the trusted, synthetic Stripe webhook repair. Each intake has its own case ID, SQLite queue record, and evidence directory. The approval prerequisite lets you exercise a case that must wait for a human without handing the worker any secrets or blocking other cases. An approved submission without `--requires-approval` is eligible immediately; use the flag if customer approval has not been obtained.
+
+From the repository root, use fresh IDs for each run. A short smoke test processes the blocked case first, then runs the real Omega/Tirion repair with the offline verifier:
+
+```sh
+python3 -m repair queue enqueue smoke-missing-approval --requires-approval
+python3 -m repair queue enqueue smoke-webhook
+python3 -m repair queue work --drain
+python3 -m repair queue report
+```
+
+Start the overnight worker in a terminal with the same OAuth and Tirion access as the single-case runner. Unlike `--drain`, the default worker waits for new cases when the queue is empty. The job and event history is stored in `evidence/.queue/cases.sqlite3`.
+
+```sh
+python3 -m repair queue enqueue overnight-missing-approval --requires-approval
+python3 -m repair queue enqueue overnight-webhook
+nohup python3 -m repair queue work > evidence/overnight-worker.log 2>&1 &
+```
+
+You can enqueue more cases from another terminal while it runs. Keep the host awake. `SIGTERM` tells the worker to stop after its current case. After an abrupt stop, start the same worker command again: it recovers any unfinished claim and resumes at that case's last completed checkpoint. An interrupted, uncheckpointed stage may run again. Only one queue worker per checkout can run at a time. Existing single-case commands still work for cases not owned by the queue.
+
+Generate the report or inspect the persisted UTC event history:
+
+```sh
+python3 -m repair queue report > evidence/morning-report.md
+python3 -m repair queue events
+```
+
+For a blocked approval case, obtain the customer's approval before recording it with `python3 -m repair queue approve overnight-missing-approval`. The same case becomes eligible again. If a case was blocked by a repair/tool error, resolve the reported error and run `python3 -m repair queue retry CASE_ID` to keep its completed checkpoints. A case with a failing candidate is reported as failed, not solved. The report includes all queued cases in this checkout, including smoke tests, and references any saved baseline, patch, candidate verification, and case log.
 
 ## What the verifier checks
 
@@ -54,10 +86,11 @@ The flow accepts only the intended baseline failure and all six passing candidat
 | Successful payment | Delivering `payment_intent.succeeded` marks the matching order paid and creates one fulfillment. |
 | Duplicate delivery | Delivering the same event again changes neither the order nor fulfillment count. |
 | Declined payment | The declined order stays pending; the success order is unchanged. |
+| Invalid events | Seven synthetic `payment_intent.succeeded` events, each acceptable except for one wrong field, leave a fresh pending order pending with no fulfillment: short or excess amount, wrong currency, another PaymentIntent, an unknown order, a live-mode event, and a payment that has not succeeded. |
 | Provider success | The sandbox shows a successful USD 12.50 PaymentIntent and exactly one matching captured charge. |
 | Provider decline | The sandbox shows a card decline and no captured funds. |
 
-The broken version subscribes to `payment_intent.success`; the known-fixed version changes it to `payment_intent.succeeded`. Both are handwritten fixtures, not taken from a customer repository. The verifier reads the app's SQLite state itself rather than asking the app to report success. The test key stays in the verifier process; the local fixture subprocess receives an empty environment and only the fields needed to handle the event.
+The broken version subscribes to `payment_intent.success`; the known-fixed version changes it to `payment_intent.succeeded`. Both are handwritten fixtures, not taken from a customer repository. The verifier reads the app's SQLite state itself rather than asking the app to report success. The test key stays in the verifier process; the local fixture subprocess receives an empty environment and only the fields needed to handle the event. The invalid-event cases are built locally, use no Stripe objects, and each runs against its own temporary database, so the check also fails a candidate that weakens the order, amount, currency, PaymentIntent, live-mode or payment-status guards in `order_app.py`. It cannot detect weakened behavior the cases do not exercise.
 
 This verifies the handler after event acquisition, not Stripe's HTTP webhook delivery or signature validation. Running the known local fixtures in subprocesses is not a sandbox for untrusted customer code. When agent orchestration is added, keep `verifier/` and provider credentials outside the builder's writable workspace.
 
@@ -74,10 +107,10 @@ verifier/
   checks.py              Criteria shared by both versions
   provider.py            Stripe sandbox adapter
   offline.py             In-memory test double
-repair/                  Omega/Tirion workflow, local proof tool, and checkpoints
+repair/                  Omega/Tirion workflow, local proof tool, queue, and morning report
 tests/
   test_repair.py         Baseline, checkpoint, and verdict contract tests
-  test_proof.py          Baseline, fix, and false-success checks
+  test_proof.py          Baseline, fix, false-success, and weakened-guard checks
   test_provider.py       Stripe transport and credential guard tests
 ```
 

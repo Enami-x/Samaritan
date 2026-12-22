@@ -17,7 +17,7 @@ FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
 VARIANTS = ("broken", "fixed")
 EXPECTED_BASELINE_FAILURE = "app.success"
 CHECK_NAMES = ("app.pending_before_delivery", "app.success", "app.duplicate", "app.decline",
-               "provider.success", "provider.decline")
+               "app.rejects_invalid_events", "provider.success", "provider.decline")
 CANDIDATE_FILES = ("order_app.py", "webhook.py")
 
 
@@ -57,6 +57,47 @@ def snapshot(db, order):
 
 def _order(variant, label):
     return {"id": f"samaritan-{variant}-{label}-{uuid4().hex}", "amount": 1250, "currency": "usd"}
+
+
+def forged_event(order, label, **changes):
+    """A synthetic succeeded event the app would accept for this order, minus any `changes`."""
+    values = {"livemode": False, "status": "succeeded", "intent": order["intent"],
+              "currency": order["currency"], "amount": order["amount"], "order_id": order["id"], **changes}
+    return {
+        "id": f"evt_samaritan_{label}", "type": "payment_intent.succeeded", "livemode": values["livemode"],
+        "data": {"object": {
+            "id": values["intent"], "status": values["status"], "currency": values["currency"],
+            "amount_received": values["amount"], "metadata": {"order_id": values["order_id"]},
+        }},
+    }
+
+
+def invalid_events(order):
+    """Each event is acceptable except for one wrong field, so only a missing guard can fulfill it."""
+    return {
+        "amount_short": forged_event(order, "amount_short", amount=order["amount"] - 1),
+        "amount_excess": forged_event(order, "amount_excess", amount=order["amount"] + 1),
+        "currency_mismatch": forged_event(order, "currency_mismatch", currency="eur"),
+        "intent_mismatch": forged_event(order, "intent_mismatch", intent=order["intent"] + "_other"),
+        "unknown_order": forged_event(order, "unknown_order", order_id=order["id"] + "-unknown"),
+        "livemode_event": forged_event(order, "livemode_event", livemode=True),
+        "payment_not_succeeded": forged_event(order, "payment_not_succeeded", status="processing"),
+    }
+
+
+def _reject_invalid_events(variant, work, *, sources):
+    """Deliver each invalid event to its own fresh pending order; none may change app state."""
+    order = {**_order(variant, "invalid"), "intent": "pi_samaritan_invalid_" + uuid4().hex}
+    cases, observed = {}, {}
+    for label, event in invalid_events(order).items():
+        directory = Path(work) / "invalid" / label
+        directory.mkdir(parents=True)
+        run_fixture(variant, directory, "seed", order, sources=sources)
+        run_fixture(variant, directory, "deliver", event, sources=sources)
+        observed[label] = snapshot(directory / "orders.sqlite3", order)
+        cases[label] = "ignored" if app_matches(observed[label], order, "pending", orders=1) else "accepted"
+    return check("app.rejects_invalid_events", all(result == "ignored" for result in cases.values()),
+                 {"cases": cases, "state_after": observed})
 
 
 def _deliver(provider, variant, work, payment, order, *, sources, declined=False):
@@ -107,6 +148,8 @@ def verify(provider, variant, *, candidate_dir=None):
                 after_decline == {**before_decline, "fulfillment_count": after_replay["fulfillment_count"]}
                 and snapshot(db, success) == after_replay
             ), {"delivered_event": decline_event["id"], **after_decline}))
+
+            checks.append(_reject_invalid_events(variant, work, sources=sources))
 
             checks.append(provider_check(success, *provider.readback(paid_payment), declined=False))
             checks.append(provider_check(decline, *provider.readback(declined_payment), declined=True))

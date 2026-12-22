@@ -29,9 +29,9 @@ def event_matches(event, order, event_type, status, amount):
     )
 
 
-def app_matches(state, order, status, fulfillment_events=()):
+def app_matches(state, order, status, fulfillment_events=(), orders=2):
     return state == {
-        "order_count": 2,
+        "order_count": orders,
         "order": [order["intent"], order["amount"], order["currency"], status],
         "fulfillment_events": list(fulfillment_events),
         "fulfillment_count": len(fulfillment_events),
