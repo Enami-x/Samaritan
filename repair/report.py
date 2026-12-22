@@ -3,7 +3,7 @@
 import json
 from collections import Counter
 
-from .queue import timestamp
+from .state import timestamp
 
 
 ARTIFACTS = ("patch.diff", "baseline.json", "patched.json", "checkpoint.json", "restart.jsonl")

@@ -69,7 +69,7 @@ nohup python3 -m repair queue work > evidence/overnight-worker.log 2>&1 &
 
 You can enqueue more cases from another terminal while it runs. Keep the host awake. `SIGTERM` tells the worker to stop after its current case. After an abrupt stop, start the same worker command again: it recovers any unfinished claim and resumes at that case's last completed checkpoint. An interrupted, uncheckpointed stage may run again. Only one queue worker per checkout can run at a time. Existing single-case commands still work for cases not owned by the queue.
 
-Generate the report or inspect the persisted UTC event history:
+Whenever the worker stops, it writes the current report to `evidence/morning-report.md` (overwriting the previous one) and logs `report_written`, or `report_failed` if the file could not be written. That covers `--drain` finishing, `SIGTERM` or Ctrl-C after the current case, and an unexpected crash, in which case the report shows the unfinished case as `running`. It does not cover `SIGKILL`, power loss, or a host that sleeps, so check the worker log if the file is missing or stale. You can also generate the report at any time, or inspect the persisted UTC event history:
 
 ```sh
 python3 -m repair queue report > evidence/morning-report.md

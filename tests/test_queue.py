@@ -148,6 +148,41 @@ class QueueTests(unittest.TestCase):
         with Queue.open(self.evidence) as first, Queue.open(self.evidence) as second:
             with first.worker_lock(), self.assertRaises(Blocked):
                 self.consume(second)
+        self.assertFalse((self.evidence / "morning-report.md").exists())
+
+    def test_worker_writes_the_morning_report_when_it_stops(self):
+        with Queue.open(self.evidence) as queue:
+            queue.enqueue("no-approval", requires_approval=True)
+            queue.enqueue("needs-repair")
+            with patch("repair.queue.run_case", return_value=0):
+                self.consume(queue)
+            report = (self.evidence / "morning-report.md").read_text(encoding="utf-8")
+            self.assertIn("# Samaritan morning report", report)
+            self.assertIn("1 solved · 0 failed · 1 blocked", report)
+            self.assertIn("queue approve no-approval", report)
+            events = list(queue.events())
+            self.assertEqual([item["event"] for item in events[-2:]], ["worker_stopped", "report_written"])
+            self.assertEqual(events[-1]["path"], "evidence/morning-report.md")
+
+    def test_morning_report_is_written_even_if_the_worker_crashes(self):
+        with Queue.open(self.evidence) as queue:
+            queue.enqueue("explodes")
+            with patch("repair.queue.run_case", side_effect=RuntimeError("unexpected")):
+                with self.assertRaises(RuntimeError):
+                    self.consume(queue)
+            report = (self.evidence / "morning-report.md").read_text(encoding="utf-8")
+            self.assertIn("## explodes — running", report)
+
+    def test_failed_report_write_is_logged_and_does_not_fail_the_stop(self):
+        with Queue.open(self.evidence) as queue:
+            queue.enqueue("needs-repair")
+            with patch("repair.queue.run_case", return_value=0):
+                with patch("repair.queue.atomic_write", side_effect=OSError("disk full")):
+                    self.consume(queue)
+            last = list(queue.events())[-1]
+            self.assertEqual((last["event"], last["reason"]), ("report_failed", "disk full"))
+            self.assertEqual(queue.cases()[0]["status"], "solved")
+            self.assertFalse((self.evidence / "morning-report.md").exists())
 
     def test_existing_single_case_checkpoint_is_not_adopted_by_queue(self):
         case = Case(self.evidence, "existing")

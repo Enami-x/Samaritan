@@ -6,21 +6,18 @@ import os
 import signal
 import sqlite3
 from contextlib import closing, contextmanager
-from datetime import datetime, timezone
 from threading import Event
 
 from verifier.provider import ProofBlocked
 
-from .state import Blocked, Case
+from .report import morning_report
+from .state import Blocked, Case, atomic_write, timestamp
 from .workflow import run_case
 
 
 APPROVAL_REASON = "Customer approval to work on this project is missing."
 QUEUE_DB = ".queue/cases.sqlite3"
-
-
-def timestamp():
-    return datetime.now(timezone.utc).isoformat(timespec="milliseconds")
+REPORT_FILE = "morning-report.md"
 
 
 class Queue:
@@ -166,6 +163,16 @@ def process_case(queue, row):
         return queue.finish(case.id, "blocked", blocker="repair", reason=str(exc))
 
 
+def write_report(queue):
+    """Leave the current morning report on disk. A failed write is logged, never raised."""
+    path = f"{queue.evidence.name}/{REPORT_FILE}"
+    try:
+        atomic_write(queue.evidence / REPORT_FILE, morning_report(queue).encode("utf-8"))
+    except OSError as exc:
+        return queue.record("report_failed", path=path, reason=str(exc))
+    return queue.record("report_written", path=path)
+
+
 def work(queue, stop, *, drain=False, poll_seconds=2):
     with queue.worker_lock():
         emit(queue.record("worker_started", pid=os.getpid(), drain=drain))
@@ -184,6 +191,7 @@ def work(queue, stop, *, drain=False, poll_seconds=2):
                 emit(process_case(queue, row))
         finally:
             emit(queue.record("worker_stopped", pid=os.getpid()))
+            emit(write_report(queue))
 
 
 def run_worker(queue, *, drain):

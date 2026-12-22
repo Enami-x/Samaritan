@@ -18,6 +18,10 @@ class Blocked(Exception):
     """A run cannot advance with current evidence or access."""
 
 
+def timestamp():
+    return datetime.now(timezone.utc).isoformat(timespec="milliseconds")
+
+
 def atomic_write(path, content):
     with NamedTemporaryFile(dir=path.parent, mode="wb", delete=False) as handle:
         temporary = Path(handle.name)
@@ -85,7 +89,7 @@ class Case:
         self.log("checkpoint_saved", stage=stage, **evidence)
 
     def log(self, event, **details):
-        at = datetime.now(timezone.utc).isoformat(timespec="milliseconds")
+        at = timestamp()
         line = json.dumps({"at": at, "case": self.id, "pid": os.getpid(), "event": event, **details})
         with (self.path / "restart.jsonl").open("a", encoding="utf-8") as log:
             log.write(line + "\n")
