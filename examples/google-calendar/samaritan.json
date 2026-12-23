@@ -1,0 +1,342 @@
+{
+  "api": "Google Calendar API",
+  "complaint": "Calendar sync works right after connecting an account, then breaks after about an hour.",
+  "reference": "api.md",
+  "app": "app",
+  "files": [
+    "sync_calendar.py",
+    "google_auth.py"
+  ],
+  "run": [
+    "python3",
+    "sync_calendar.py"
+  ],
+  "env": {
+    "GOOGLE_CALENDAR_URL": "{api}",
+    "GOOGLE_TOKEN_URL": "{api}/token",
+    "GOOGLE_CLIENT_ID": "example-client",
+    "GOOGLE_CLIENT_SECRET": "example-client-value"
+  },
+  "checks": [
+    {
+      "check": "lists events while the token is valid",
+      "api": [
+        {
+          "method": "GET",
+          "path": "/calendars/team@example.com/events",
+          "headers": {
+            "Authorization": "Bearer example-first-token"
+          },
+          "reply": {
+            "body": {
+              "items": [
+                {
+                  "id": "e0",
+                  "summary": "Standup"
+                },
+                {
+                  "id": "e1"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "steps": [
+        {
+          "args": [
+            "team@example.com"
+          ],
+          "output": [
+            "Standup",
+            "(No title)"
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/token",
+          "times": 0
+        }
+      ]
+    },
+    {
+      "check": "keeps working after the token expires",
+      "api": [
+        {
+          "method": "GET",
+          "path": "/calendars/team@example.com/events",
+          "headers": {
+            "Authorization": "Bearer example-second-token"
+          },
+          "reply": {
+            "body": {
+              "items": [
+                {
+                  "id": "e0",
+                  "summary": "Planning"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/calendars/team@example.com/events",
+          "headers": {
+            "Authorization": "Bearer example-first-token"
+          },
+          "reply": {
+            "status": 401,
+            "body": {
+              "error": {
+                "code": 401,
+                "message": "Invalid Credentials",
+                "status": "UNAUTHENTICATED"
+              }
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/token",
+          "body": {
+            "grant_type": "refresh_token",
+            "refresh_token": "example-refresh-token",
+            "client_id": "example-client",
+            "client_secret": "example-client-value"
+          },
+          "reply": {
+            "body": {
+              "access_token": "example-second-token",
+              "expires_in": 3599,
+              "scope": "https://www.googleapis.com/auth/calendar.readonly",
+              "token_type": "Bearer"
+            }
+          }
+        }
+      ],
+      "steps": [
+        {
+          "args": [
+            "team@example.com"
+          ],
+          "output": [
+            "Planning"
+          ]
+        }
+      ]
+    },
+    {
+      "check": "keeps working after the token expires again",
+      "private": true,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/calendars/team@example.com/events",
+          "headers": {
+            "Authorization": "Bearer example-second-token"
+          },
+          "reply": [
+            {
+              "body": {
+                "items": [
+                  {
+                    "id": "e0",
+                    "summary": "Review"
+                  }
+                ]
+              }
+            },
+            {
+              "status": 401,
+              "body": {
+                "error": {
+                  "code": 401,
+                  "message": "Invalid Credentials",
+                  "status": "UNAUTHENTICATED"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/calendars/team@example.com/events",
+          "headers": {
+            "Authorization": "Bearer example-third-token"
+          },
+          "reply": {
+            "body": {
+              "items": [
+                {
+                  "id": "e0",
+                  "summary": "Retro"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/calendars/team@example.com/events",
+          "headers": {
+            "Authorization": "Bearer example-first-token"
+          },
+          "reply": {
+            "status": 401,
+            "body": {
+              "error": {
+                "code": 401,
+                "message": "Invalid Credentials",
+                "status": "UNAUTHENTICATED"
+              }
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/token",
+          "body": {
+            "grant_type": "refresh_token",
+            "refresh_token": "example-refresh-token",
+            "client_id": "example-client",
+            "client_secret": "example-client-value"
+          },
+          "reply": [
+            {
+              "body": {
+                "access_token": "example-second-token",
+                "expires_in": 3599,
+                "scope": "https://www.googleapis.com/auth/calendar.readonly",
+                "token_type": "Bearer"
+              }
+            },
+            {
+              "body": {
+                "access_token": "example-third-token",
+                "expires_in": 3599,
+                "scope": "https://www.googleapis.com/auth/calendar.readonly",
+                "token_type": "Bearer"
+              }
+            }
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "args": [
+            "team@example.com"
+          ],
+          "output": [
+            "Review"
+          ]
+        },
+        {
+          "args": [
+            "team@example.com"
+          ],
+          "output": [
+            "Retro"
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/token",
+          "times": 2
+        }
+      ]
+    },
+    {
+      "check": "stops when access was withdrawn",
+      "api": [
+        {
+          "method": "GET",
+          "path": "/calendars/team@example.com/events",
+          "headers": {
+            "Authorization": "Bearer example-first-token"
+          },
+          "reply": {
+            "status": 401,
+            "body": {
+              "error": {
+                "code": 401,
+                "message": "Invalid Credentials",
+                "status": "UNAUTHENTICATED"
+              }
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/token",
+          "body": {
+            "grant_type": "refresh_token",
+            "refresh_token": "example-refresh-token",
+            "client_id": "example-client",
+            "client_secret": "example-client-value"
+          },
+          "reply": {
+            "status": 400,
+            "body": {
+              "error": "invalid_grant"
+            }
+          }
+        }
+      ],
+      "steps": [
+        {
+          "args": [
+            "team@example.com"
+          ],
+          "exit": "error"
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/token",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "check": "does not refresh the token for other errors",
+      "api": [
+        {
+          "method": "GET",
+          "path": "/calendars/team@example.com/events",
+          "headers": {
+            "Authorization": "Bearer example-first-token"
+          },
+          "reply": {
+            "status": 403,
+            "body": {
+              "error": {
+                "code": 403
+              }
+            }
+          }
+        }
+      ],
+      "steps": [
+        {
+          "args": [
+            "team@example.com"
+          ],
+          "exit": "error"
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/token",
+          "times": 0
+        }
+      ]
+    }
+  ]
+}

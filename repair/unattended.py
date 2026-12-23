@@ -17,7 +17,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from threading import Event
 
-from .queue import Queue
+from .page import PAGE_FILE, render_page
+from .queue import QUEUE_DB, Queue
 from .report import run_report
 from .scenarios import SCENARIOS
 from .state import Blocked, Case, atomic_write, timestamp
@@ -30,6 +31,7 @@ REPORT_FILE = "report.md"
 STOP_GRACE = 2700  # Longer than the slowest case: every agent and verifier call has its own timeout.
 MAX_RESTART_DELAY = 300
 UNAPPROVED = "missing-approval"
+EXAMPLES = "examples/"
 
 
 @dataclass(frozen=True)
@@ -38,19 +40,20 @@ class Plan:
     name: str
     minutes: float
     required_minutes: float
-    arrivals: tuple  # (minute, scenario or UNAPPROVED)
+    arrivals: tuple  # (minute, scenario, project folder or UNAPPROVED)
     kill: str
     outage: tuple  # (start, end)
 
     def cases(self):
         cases = {}
         for number, (minute, scenario) in enumerate(self.arrivals, 1):
-            unapproved = scenario == UNAPPROVED
+            unapproved, project = scenario == UNAPPROVED, scenario.startswith(EXAMPLES)
             planted = "wrong-event-name" if unapproved else scenario
             expected = ("blocked: approval" if unapproved else
-                        "solved" if SCENARIOS[planted].failing else "blocked: not_reproduced")
-            cases[f"{number:02}-{scenario}"] = {
-                "minute": minute, "scenario": planted, "requires_approval": unapproved, "expected": expected}
+                        "solved" if project or SCENARIOS[planted].failing else "blocked: not_reproduced")
+            cases[f"{number:02}-{scenario.split('/')[-1]}"] = {
+                "minute": minute, "scenario": planted, "requires_approval": unapproved, "expected": expected,
+                "project": project}
         if self.kill not in cases:
             raise ValueError(f"The kill target {self.kill} is not one of the planned cases.")
         return cases
@@ -73,6 +76,13 @@ REHEARSAL = Plan("rehearsal", minutes=20, required_minutes=19.5, arrivals=(
     (6, "accepts-wrong-amount"), (6, "accepts-wrong-currency"),
     (10.2, "wrong-metadata-key"), (13.5, "crash-on-redelivery"),
 ), kill="08-accepts-wrong-amount", outage=(10, 12))
+
+MIXED = Plan("mixed", minutes=20, required_minutes=19.5, arrivals=(
+    (0, "examples/github-issues"), (0, UNAPPROVED), (0, "examples/slack-alerts"), (0, "examples/google-calendar"),
+    (3, "double-fulfillment"), (3, "examples/swiftparcel-courier"), (5, "healthy-app"),
+    (6, "examples/slack-alerts"), (6, "crash-on-payment"),
+    (10.2, "examples/google-calendar"), (13.5, "examples/github-issues"),
+), kill="08-slack-alerts", outage=(10, 12))
 
 
 class Supervisor:
@@ -163,6 +173,10 @@ class Supervisor:
     def write_report(self, queue):
         text, passed = run_report(queue, self.details)
         atomic_write(self.directory / REPORT_FILE, text.encode("utf-8"))
+        try:
+            atomic_write(self.directory / PAGE_FILE, render_page(queue, self.details).encode("utf-8"))
+        except Exception as exc:  # a page that cannot be drawn must never end the run
+            self.log({"at": timestamp(), "event": "page_failed", "reason": repr(exc)[:500]})
         self.report_due = time.time() + 60
         return passed
 
@@ -291,16 +305,35 @@ def announce(directory):
     return 0
 
 
+def write_page(directory):
+    if not (directory / "plan.json").is_file() or not (directory / QUEUE_DB).is_file():
+        print(f"{directory} is not the directory of an unattended run.", file=sys.stderr)
+        return 2
+    running = directory == (HOME / "latest").resolve() and is_running()
+    details = json.loads((directory / "plan.json").read_text(encoding="utf-8"))
+    with Queue.open(directory) as queue:
+        atomic_write(directory / PAGE_FILE, render_page(queue, details, running=running).encode("utf-8"))
+    print(directory / PAGE_FILE)
+    return 0
+
+
 def main(argv):
     parser = argparse.ArgumentParser(prog="python3 -m repair unattended", description=__doc__.splitlines()[0])
-    parser.add_argument("--rehearsal", action="store_true", help="Run the same faults in 20 minutes, not 6.5 hours.")
+    length = parser.add_mutually_exclusive_group()
+    length.add_argument("--rehearsal", action="store_true", help="Run the same faults in 20 minutes, not 6.5 hours.")
+    length.add_argument("--mixed", action="store_true", help="A 20-minute rehearsal that also repairs apps for the "
+                        "example APIs.")
     parser.add_argument("--allow-battery", action="store_true", help="Start the long run without mains power.")
     parser.add_argument("--provider", choices=PROVIDERS, default="offline",
                         help="Judge repairs with simulated payments or Stripe's sandbox.")
     parser.add_argument("--status", action="store_true", help="Print the report of the latest run and exit.")
+    parser.add_argument("--page", type=Path, nargs="?", const=HOME / "latest", metavar="RUN",
+                        help=f"Write {PAGE_FILE} for a recorded run, by default the latest, and exit.")
     parser.add_argument("--stop", action="store_true", help="End the current run early; it still writes its report.")
     args = parser.parse_args(argv)
     latest = HOME / "latest"
+    if args.page:
+        return write_page(args.page.resolve())
     if args.status or args.stop:
         if not (latest / "plan.json").is_file():
             print("No unattended run has been started.", file=sys.stderr)
@@ -317,7 +350,7 @@ def main(argv):
             text, _ = run_report(queue, details, running=running)
         print(text, end="")
         return 0
-    plan = REHEARSAL if args.rehearsal else FULL
+    plan = MIXED if args.mixed else REHEARSAL if args.rehearsal else FULL
     problems, warnings = preflight(plan, allow_battery=args.allow_battery)
     for warning in warnings:
         print(f"Warning: {warning}", file=sys.stderr)

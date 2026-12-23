@@ -1,0 +1,254 @@
+{
+  "api": "Swiftparcel courier API v2",
+  "complaint": "Sometimes the courier collects and bills two parcels for a single order.",
+  "reference": "api.md",
+  "app": "app",
+  "files": [
+    "ship.py"
+  ],
+  "run": [
+    "python3",
+    "ship.py"
+  ],
+  "env": {
+    "COURIER_URL": "{api}",
+    "COURIER_KEY": "test-courier-key"
+  },
+  "checks": [
+    {
+      "check": "retries_a_failed_booking_with_the_same_idempotency_key",
+      "api": [
+        {
+          "method": "POST",
+          "path": "/v2/parcels",
+          "reply": [
+            {
+              "status": 502,
+              "headers": {
+                "Content-Type": "application/json"
+              },
+              "body": {
+                "error": "temporary failure"
+              }
+            },
+            {
+              "status": 201,
+              "headers": {
+                "Content-Type": "application/json"
+              },
+              "body": {
+                "tracking_code": "SP501",
+                "status": "booked"
+              }
+            }
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "input": "[{\"id\":\"order-501\",\"name\":\"Avery Stone\",\"postcode\":\"AB1 2CD\",\"weight\":750}]",
+          "output": {
+            "order-501": "SP501"
+          }
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/v2/parcels",
+          "times": 2,
+          "headers": {
+            "X-Api-Key": "test-courier-key"
+          },
+          "body": {
+            "recipient": "Avery Stone",
+            "postcode": "AB1 2CD",
+            "weight_grams": 750
+          },
+          "same": [
+            "headers.Idempotency-Key"
+          ]
+        }
+      ]
+    },
+    {
+      "check": "retries_a_connection_drop_with_the_same_idempotency_key",
+      "private": true,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/v2/parcels",
+          "reply": [
+            {
+              "drop": true
+            },
+            {
+              "status": 201,
+              "headers": {
+                "Content-Type": "application/json"
+              },
+              "body": {
+                "tracking_code": "SP902",
+                "status": "booked"
+              }
+            }
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "input": "[{\"id\":\"order-902\",\"name\":\"Morgan Lee\",\"postcode\":\"ZX9 8YU\",\"weight\":1250}]",
+          "output": {
+            "order-902": "SP902"
+          }
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/v2/parcels",
+          "times": 2,
+          "headers": {
+            "X-Api-Key": "test-courier-key"
+          },
+          "body": {
+            "recipient": "Morgan Lee",
+            "postcode": "ZX9 8YU",
+            "weight_grams": 1250
+          },
+          "same": [
+            "headers.Idempotency-Key"
+          ]
+        }
+      ]
+    },
+    {
+      "check": "prints_tracking_code_for_a_successful_booking",
+      "api": [
+        {
+          "method": "POST",
+          "path": "/v2/parcels",
+          "reply": {
+            "status": 201,
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "body": {
+              "tracking_code": "SP100",
+              "status": "booked"
+            }
+          }
+        }
+      ],
+      "steps": [
+        {
+          "input": "[{\"id\":\"order-100\",\"name\":\"Jamie Park\",\"postcode\":\"EC1A 1BB\",\"weight\":500}]",
+          "output": {
+            "order-100": "SP100"
+          }
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/v2/parcels",
+          "times": 1,
+          "headers": {
+            "X-Api-Key": "test-courier-key"
+          },
+          "body": {
+            "recipient": "Jamie Park",
+            "postcode": "EC1A 1BB",
+            "weight_grams": 500
+          }
+        }
+      ]
+    },
+    {
+      "check": "uses_distinct_keys_for_different_parcels",
+      "api": [
+        {
+          "method": "POST",
+          "path": "/v2/parcels",
+          "reply": [
+            {
+              "status": 201,
+              "headers": {
+                "Content-Type": "application/json"
+              },
+              "body": {
+                "tracking_code": "SP201",
+                "status": "booked"
+              }
+            },
+            {
+              "status": 201,
+              "headers": {
+                "Content-Type": "application/json"
+              },
+              "body": {
+                "tracking_code": "SP202",
+                "status": "booked"
+              }
+            }
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "input": "[{\"id\":\"order-201\",\"name\":\"Riley Chen\",\"postcode\":\"M1 1AE\",\"weight\":300},{\"id\":\"order-202\",\"name\":\"Casey Bell\",\"postcode\":\"LS1 4DY\",\"weight\":900}]",
+          "output": {
+            "order-201": "SP201",
+            "order-202": "SP202"
+          }
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/v2/parcels",
+          "times": 2,
+          "distinct": [
+            "headers.Idempotency-Key"
+          ]
+        }
+      ]
+    },
+    {
+      "check": "does_not_repeat_an_invalid_booking",
+      "api": [
+        {
+          "method": "POST",
+          "path": "/v2/parcels",
+          "reply": {
+            "status": 422,
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "body": {
+              "error": "invalid postcode"
+            }
+          }
+        }
+      ],
+      "steps": [
+        {
+          "input": "[{\"id\":\"order-invalid\",\"name\":\"Taylor Moss\",\"postcode\":\"bad\",\"weight\":400}]",
+          "exit": "error"
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/v2/parcels",
+          "times": 1,
+          "body": {
+            "recipient": "Taylor Moss",
+            "postcode": "bad",
+            "weight_grams": 400
+          }
+        }
+      ]
+    }
+  ]
+}

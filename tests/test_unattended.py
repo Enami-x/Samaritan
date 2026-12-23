@@ -15,7 +15,7 @@ from unittest.mock import patch
 
 from repair.queue import Queue
 from repair.report import run_report
-from repair.unattended import FULL, REHEARSAL, UNAPPROVED, Plan, Supervisor, preflight
+from repair.unattended import FULL, MIXED, REHEARSAL, UNAPPROVED, Plan, Supervisor, preflight
 from repair.scenarios import SCENARIOS
 from repair.workers import ROOT
 
@@ -118,9 +118,11 @@ class UnattendedRunTests(unittest.TestCase):
         self.assertEqual(cli("--rehearsal").returncode, 0)
         run = (home / "latest").resolve()
         pid = json.loads((run / "plan.json").read_text())["pid"]
+        worker, deadline = None, time.time() + 30
+        while worker is None and time.time() < deadline:  # The worker is its own process and may still be starting.
+            with Queue.open(run) as queue:
+                worker = next((event["pid"] for event in queue.events() if event["event"] == "worker_started"), None)
         os.kill(pid, signal.SIGKILL)
-        with Queue.open(run) as queue:
-            worker = next(event["pid"] for event in queue.events() if event["event"] == "worker_started")
         os.kill(worker, signal.SIGKILL)
         self.assertIn("The run died before its planned end", wait_for("# Unattended run: STOPPED"))
 
@@ -150,9 +152,12 @@ class UnattendedRunTests(unittest.TestCase):
 
     def test_plans_are_long_enough_and_cover_every_scenario(self):
         self.assertGreaterEqual(FULL.required_minutes, 360)
-        for plan in (FULL, REHEARSAL):
+        examples = {f"examples/{path.parent.name}" for path in ROOT.glob("examples/*/samaritan.json")}
+        self.assertEqual({case["scenario"] for case in MIXED.cases().values() if case["project"]}, examples)
+        for plan in (FULL, REHEARSAL, MIXED):
             cases = plan.cases()
-            self.assertEqual({case["scenario"] for case in cases.values()}, set(SCENARIOS))
+            if plan is not MIXED:
+                self.assertEqual({case["scenario"] for case in cases.values()}, set(SCENARIOS))
             self.assertTrue(any(case["requires_approval"] for case in cases.values()))
             self.assertLess(max(case["minute"] for case in cases.values()), plan.minutes - 5)
             start, end = plan.outage

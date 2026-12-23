@@ -7,8 +7,8 @@ from unittest.mock import patch
 
 from repair.state import Blocked, Case, STAGES, digest
 from repair.workers import ROOT, omega
-from repair.scenarios import SCENARIOS
-from repair.workflow import API_DOC, baseline, parse_report, run_case
+from repair.scenarios import API_DOC, SCENARIOS
+from repair.workflow import baseline, parse_report, run_case
 from verifier.proof import CHECK_NAMES
 
 
@@ -60,7 +60,7 @@ class RepairCheckpointTests(unittest.TestCase):
                 self.assertEqual(run_case(case), 0)
                 investigate.assert_called_once()
                 build.assert_called_once()
-                prove.assert_called_once_with(case, patch_hash)
+                prove.assert_called_once_with(case, SCENARIOS["wrong-event-name"], patch_hash)
                 events = [json.loads(line) for line in (case.path / "restart.jsonl").read_text().splitlines()]
                 resumed = next(event for event in events if event["event"] == "resumed")
                 self.assertEqual(resumed["next_stage"], "verification")

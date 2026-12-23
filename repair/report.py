@@ -3,6 +3,7 @@
 import json
 from collections import Counter
 from datetime import datetime
+from types import SimpleNamespace
 
 from .state import timestamp
 
@@ -97,8 +98,8 @@ def _stripe_status(path):
         return None
 
 
-def run_report(queue, plan, *, running=True):
-    """Judge an unattended run from its recorded events. Returns the Markdown and whether it passed.
+def judge_run(queue, plan, *, running=True):
+    """Judge an unattended run from its recorded events.
 
     A run that was killed cannot record that it ended, so the caller says whether its process still exists.
     """
@@ -151,7 +152,8 @@ def run_report(queue, plan, *, running=True):
     ]
     stripe = plan.get("provider") == "stripe"
     if stripe:
-        repairs = [case_id for case_id, case in plan["cases"].items() if case["expected"] == "solved"]
+        repairs = [case_id for case_id, case in plan["cases"].items()
+                   if case["expected"] == "solved" and not case.get("project")]
         confirmed = [case_id for case_id in repairs
                      if _stripe_status(queue.evidence / case_id / "baseline.json") == "fail"
                      and _stripe_status(queue.evidence / case_id / "sandbox.json") == "pass"]
@@ -159,10 +161,23 @@ def run_report(queue, plan, *, running=True):
                          f"sandbox: {len(confirmed)} of {len(repairs)}"))
     passed = bool(finished) and all(ok for ok, _, _ in criteria)
     state = "STOPPED" if died else "RUNNING" if not finished else "PASSED" if passed else "FAILED"
-    lines = [f"# Unattended run: {state}", "",
+    return SimpleNamespace(
+        state=state, passed=passed, start=start, end=end, finished=finished, died=died, events=events, rows=rows,
+        criteria=[(text, "met" if ok else "NOT MET" if finished or died or lost else "not yet")
+                  for ok, lost, text in criteria],
+        actual=actual, settled=settled, wrong=wrong, beats=beats, gap=gap, humans=len(humans), killed=killed,
+        resumed=resumed, down=down, up=up, rejected=rejected, retries=len(named("retry_scheduled")),
+        restarts=len(restarts), unplanned=unplanned, stripe=stripe)
+
+
+def run_report(queue, plan, *, running=True):
+    """Return the verdict on an unattended run as Markdown, and whether it passed."""
+    run = judge_run(queue, plan, running=running)
+    start, finished, rows = run.start, run.finished, run.rows
+    lines = [f"# Unattended run: {run.state}", "",
              f"Plan: {plan['name']}. Started {start}. "
-             f"{'Finished' if finished else 'Last sign of life' if died else 'Now'} {end}."]
-    if died:
+             f"{'Finished' if finished else 'Last sign of life' if run.died else 'Now'} {run.end}."]
+    if run.died:
         lines.append("The run died before its planned end: its process is gone and it recorded nothing more.")
     elif not finished:
         lines.append("In a saved copy older than a few minutes, RUNNING may be out of date: "
@@ -170,13 +185,15 @@ def run_report(queue, plan, *, running=True):
     if finished and finished["early"]:
         lines.append("The run was stopped before its planned end.")
     lines += ["", "| Requirement | Result |", "| --- | --- |"]
-    lines += [f"| {text} | {'met' if ok else 'NOT MET' if finished or died or lost else 'not yet'} |"
-              for ok, lost, text in criteria]
-    lines += ["", f"Heartbeats: {len(beats) - 2}. Automatic retries: {len(named('retry_scheduled'))}. "
-              f"Worker restarts: {len(restarts)}, of which unplanned: {unplanned}. "
-              f"Fixes the verifier rejected and the agents had to redo: {rejected}. Both faults were planned by this "
-              "test, not natural failures. " + ("Payments were real Stripe test-mode payments, not live ones." if stripe
-              else "Repairs were checked with the offline test double, not Stripe."), "",
+    lines += [f"| {text} | {result} |" for text, result in run.criteria]
+    lines += ["", f"Heartbeats: {len(run.beats) - 2}. Automatic retries: {run.retries}. "
+              f"Worker restarts: {run.restarts}, of which unplanned: {run.unplanned}. "
+              f"Fixes the verifier rejected and the agents had to redo: {run.rejected}. Both faults were planned by "
+              "this test, not natural failures. " + ("Payments were real Stripe test-mode payments, not live ones."
+              if run.stripe
+              else "Stripe repairs were checked with the offline test double, not Stripe.")
+              + (" Repairs for other APIs were checked with local stand-ins, not the real APIs."
+                 if any(case.get("project") for case in plan["cases"].values()) else ""), "",
               "| Case | Added | Took | Attempts | Rejected fixes | Expected | Actual |",
               "| --- | --- | --- | --- | --- | --- | --- |"]
     for case_id, case in plan["cases"].items():
@@ -184,8 +201,8 @@ def run_report(queue, plan, *, running=True):
         if row is None:
             lines.append(f"| {case_id} | not yet | | | | {case['expected']} | |")
             continue
-        took = _length(_seconds(row["updated_at"], row["enqueued_at"])) if case_id in settled else ""
-        mark = " (unexpected)" if case_id in wrong else ""
+        took = _length(_seconds(row["updated_at"], row["enqueued_at"])) if case_id in run.settled else ""
+        mark = " (unexpected)" if case_id in run.wrong else ""
         lines.append(f"| {case_id} | {_length(_seconds(row['enqueued_at'], start))} | {took} | {row['attempts']} | "
-                     f"{len(rejected_fixes(queue.evidence / case_id))} | {case['expected']} | {actual[case_id]}{mark} |")
-    return "\n".join(lines) + "\n\n" + morning_report(queue).replace("# Samaritan morning report", "# Case details", 1), passed
+                     f"{len(rejected_fixes(queue.evidence / case_id))} | {case['expected']} | {run.actual[case_id]}{mark} |")
+    return "\n".join(lines) + "\n\n" + morning_report(queue).replace("# Samaritan morning report", "# Case details", 1), run.passed
