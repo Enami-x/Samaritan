@@ -1,0 +1,221 @@
+{
+  "api": "Slack Web API",
+  "complaint": "Our tool says alerts were sent, but some never show up in Slack.",
+  "reference": "api.md",
+  "app": "app",
+  "files": [
+    "alert.mjs"
+  ],
+  "run": [
+    "node",
+    "alert.mjs"
+  ],
+  "env": {
+    "SLACK_API_URL": "{api}",
+    "SLACK_BOT_TOKEN": "example-token"
+  },
+  "checks": [
+    {
+      "check": "posts the alert and remembers it",
+      "api": [
+        {
+          "method": "POST",
+          "path": "/chat.postMessage",
+          "headers": {
+            "Authorization": "Bearer example-token"
+          },
+          "reply": {
+            "body": {
+              "ok": true,
+              "ts": "1.1"
+            }
+          }
+        }
+      ],
+      "steps": [
+        {
+          "input": {
+            "id": "a1",
+            "channel": "C1",
+            "text": "Disk full"
+          },
+          "output": "sent"
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/chat.postMessage",
+          "body": {
+            "channel": "C1",
+            "text": "Disk full"
+          },
+          "times": 1
+        }
+      ],
+      "files": {
+        "sent.json": [
+          "a1"
+        ]
+      }
+    },
+    {
+      "check": "does not post the same alert twice",
+      "api": [
+        {
+          "method": "POST",
+          "path": "/chat.postMessage",
+          "headers": {
+            "Authorization": "Bearer example-token"
+          },
+          "reply": {
+            "body": {
+              "ok": true,
+              "ts": "1.1"
+            }
+          }
+        }
+      ],
+      "steps": [
+        {
+          "input": {
+            "id": "a1",
+            "channel": "C1",
+            "text": "Disk full"
+          }
+        },
+        {
+          "input": {
+            "id": "a1",
+            "channel": "C1",
+            "text": "Disk full"
+          },
+          "output": "already sent"
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/chat.postMessage",
+          "times": 1
+        }
+      ],
+      "files": {
+        "sent.json": [
+          "a1"
+        ]
+      }
+    },
+    {
+      "check": "fails when Slack refuses the message",
+      "api": [
+        {
+          "method": "POST",
+          "path": "/chat.postMessage",
+          "headers": {
+            "Authorization": "Bearer example-token"
+          },
+          "reply": {
+            "body": {
+              "ok": false,
+              "error": "channel_not_found"
+            }
+          }
+        }
+      ],
+      "steps": [
+        {
+          "input": {
+            "id": "a2",
+            "channel": "C404",
+            "text": "Disk full"
+          },
+          "exit": "error"
+        }
+      ]
+    },
+    {
+      "check": "sends a refused alert again next time",
+      "private": true,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/chat.postMessage",
+          "headers": {
+            "Authorization": "Bearer example-token"
+          },
+          "reply": [
+            {
+              "body": {
+                "ok": false,
+                "error": "not_in_channel"
+              }
+            },
+            {
+              "body": {
+                "ok": true,
+                "ts": "1.1"
+              }
+            }
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "input": {
+            "id": "a3",
+            "channel": "C1",
+            "text": "Disk full"
+          },
+          "exit": "error"
+        },
+        {
+          "input": {
+            "id": "a3",
+            "channel": "C1",
+            "text": "Disk full"
+          },
+          "output": "sent"
+        }
+      ],
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/chat.postMessage",
+          "times": 2
+        }
+      ],
+      "files": {
+        "sent.json": [
+          "a3"
+        ]
+      }
+    },
+    {
+      "check": "fails when Slack is down",
+      "api": [
+        {
+          "method": "POST",
+          "path": "/chat.postMessage",
+          "headers": {
+            "Authorization": "Bearer example-token"
+          },
+          "reply": {
+            "status": 503,
+            "body": "unavailable"
+          }
+        }
+      ],
+      "steps": [
+        {
+          "input": {
+            "id": "a4",
+            "channel": "C1",
+            "text": "Disk full"
+          },
+          "exit": "error"
+        }
+      ]
+    }
+  ]
+}

@@ -12,12 +12,12 @@ const log = (type, fields = {}) => console.log(JSON.stringify({
   protocol: 'omega-events/v1', type, at: new Date().toISOString(), ...fields,
 }));
 
-async function verify({ python, candidate, receipt }) {
+async function verify({ python, candidate, receipt, project }) {
   let output;
   let exitCode = 0;
   try {
-    output = await run(python, ['-m', 'verifier', '--provider', 'offline', '--candidate-dir', candidate], {
-      cwd: root, env: {}, timeout: 90_000, maxBuffer: 256_000,
+    output = await run(python, ['-m', 'verifier', ...(project ? ['--project', project] : ['--provider', 'offline']), '--candidate-dir', candidate], {
+      cwd: root, env: { PATH: process.env.PATH }, timeout: 90_000, maxBuffer: 256_000,
     });
   } catch (error) {
     if (![1, 2].includes(error.code)) throw new Error('The independent verifier could not execute.');
@@ -59,7 +59,7 @@ try {
   if (isVerifier) {
     tools.register(defineTool({
       name,
-      description: 'Run the seven independent checks on the saved candidate. Takes no arguments.',
+      description: 'Run the independent checks on the saved candidate. Takes no arguments.',
       inputSchema: { type: 'object', properties: {}, additionalProperties: false },
       async execute() {
         log('tool.started', { tool: name });

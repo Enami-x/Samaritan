@@ -1,8 +1,46 @@
 # Samaritan
 
-Samaritan rescues stalled API integrations. The independent verifier runs the same seven deterministic checks against a known baseline, a reference implementation, or a generated candidate. The one-case repair workflow uses Omega to investigate and trigger proof and Tirion to edit a separate customer-app copy. SonarQube and the product UI are not wired up.
+Samaritan rescues stalled API integrations. Give it an app, notes about the API it uses and the customer's complaint. It reproduces the failure, has Omega investigate it and Tirion fix a separate copy of the app, and lets an independent verifier decide whether the fix works. Cases can wait in a queue that runs unattended, survives crashes and outages, and reports what happened.
 
-## Reproduce the case
+It works with HTTP APIs in two ways:
+
+- **Any HTTP API**, described in a [project folder](examples/README.md) rather than in code. Repairs are judged against a local stand-in for the API.
+- **Stripe payments**, built in, with ten sample cases. Repairs can also be judged with real payments in Stripe's test mode.
+
+SonarQube and the product UI are not wired up.
+
+## Repair an app that uses any API
+
+This needs the tools listed under [Run and resume an automated repair](#run-and-resume-an-automated-repair). Put the app in `my-project/app/` and notes from the API's documentation in `my-project/api.md`. Then let Omega draft the checks that define correct behavior:
+
+```sh
+python3 -m repair draft my-project --complaint "Some alerts never show up."
+```
+
+A draft is only accepted if it reproduces the complaint: the app must fail some checks and pass others. Read `my-project/samaritan.json` before you go on, because a wrong check leads to a wrong fix. You can also write the file by hand; [examples/README.md](examples/README.md) describes the format. Then repair the app, or add it to the queue:
+
+```sh
+python3 -m repair --case my-case --project my-project
+python3 -m repair queue enqueue my-case-2 --project my-project
+```
+
+The fix is saved as `evidence/my-case/patch.diff`. Samaritan never changes your copy of the app.
+
+Four examples are included, in Python and JavaScript: missing pages (GitHub), errors sent with HTTP 200 (Slack), token refresh (Google Calendar), and double bookings after a retry (Swiftparcel, an invented API whose checks were drafted by Omega and then reviewed). To see what is wrong with one of them, without agents:
+
+```sh
+python3 -m verifier --project examples/slack-alerts
+```
+
+What keeps the verdict independent:
+
+- The checks are fixed before a fix exists. The project is copied into the case, and a changed copy blocks it.
+- Tirion gets the app, the API notes and Omega's brief, never the checks. Omega sees only the checks that failed, and no details of those marked `private`, so a fix that merely fits the visible example is rejected.
+- The app runs in a fresh folder for every check and gets no environment variables from this computer except `PATH`.
+
+Limits: the app has to run as a command that ends by itself, and to take the API's address from its environment. A pass means that the app behaves as its checks describe, not that the real API agrees. The app's code is not sandboxed, so use only code you trust.
+
+## Reproduce the Stripe case
 
 Requires Python 3.9+; there are no third-party dependencies. From the repository root, run the verifier with an authorized Stripe sandbox key injected as `STRIPE_SECRET_KEY` from your local secret store. Prefer a sandbox restricted key with write access to PaymentIntents and read access to Events and Charges. Do not put the key in a file in this repository or paste it into chat. Live and publishable keys are refused.
 
@@ -48,11 +86,11 @@ python3 -m verifier --provider offline --candidate-dir evidence/payment-webhook-
 
 `--provider stripe` judges the case with real Stripe test-mode payments. The bug must first be reproduced against Stripe's sandbox, and after the offline proof a fifth stage repeats all seven checks on the candidate there, saved as `sandbox.json`. Set `STRIPE_SECRET_KEY` as described above. The orchestrator gives the key only to the verifier processes it starts itself; Omega and Tirion never receive it. Each repaired case creates four sandbox PaymentIntents. A Stripe outage is retried without repeating the repair.
 
-The flow accepts only the baseline failures the scenario plants and all seven passing candidate checks. If the verifier rejects a fix, its files move to `evidence/<case>/attempt-1/` and the agents start again from the original app, now with the rejected diff and the checks it failed. A case gets three fixes in all, and the report lists every rejected one. Exit codes: `0` verified, `1` all three candidates failed checks, `2` blocked. This milestone executes synthetic source only; the worker-tool restriction is not a general security boundary for arbitrary customer code.
+The flow accepts only the baseline failures the scenario plants and all seven passing candidate checks. If the verifier rejects a fix, its files move to `evidence/<case>/attempt-1/` and the agents start again from the original app, now with the rejected diff and the checks it failed. A case gets three fixes in all, and the report lists every rejected one. Exit codes: `0` verified, `1` all three candidates failed checks, `2` blocked. The worker-tool restriction is not a general security boundary for arbitrary customer code.
 
 ## Overnight queue
 
-The queue runs the trusted, synthetic Stripe webhook repairs; choose one with `enqueue CASE_ID --scenario NAME`. Each intake has its own case ID, SQLite queue record, and evidence directory. The approval prerequisite lets you exercise a case that must wait for a human without handing the worker any secrets or blocking other cases. An approved submission without `--requires-approval` is eligible immediately; use the flag if customer approval has not been obtained.
+The queue runs the sample Stripe repairs, chosen with `enqueue CASE_ID --scenario NAME`, and project folders, added with `enqueue CASE_ID --project FOLDER`. Each intake has its own case ID, SQLite queue record, and evidence directory. The approval prerequisite lets you exercise a case that must wait for a human without handing the worker any secrets or blocking other cases. An approved submission without `--requires-approval` is eligible immediately; use the flag if customer approval has not been obtained.
 
 From the repository root, use fresh IDs for each run. A short smoke test processes the blocked case first, then runs the real Omega/Tirion repair with the offline verifier:
 
@@ -94,6 +132,8 @@ Rehearse first. This uses the same faults and every scenario in 20 minutes:
 python3 -m repair unattended --rehearsal
 ```
 
+`--mixed` is the same length and has the same faults, but also repairs the four example projects.
+
 Then plug the Mac in, keep the lid open, and start the long run. It refuses to start on battery power or without `omega`, `node` and `tirion` on `PATH`, and it blocks idle sleep while it runs:
 
 ```sh
@@ -120,7 +160,7 @@ Each run has its own queue and evidence in `evidence/unattended/<time>-<plan>-<p
 
 Do not edit the checkout during a run; a change to `verifier/` or `fixtures/` blocks cases already started. The supervisor itself is not restarted if it dies or the host reboots.
 
-## What the verifier checks
+## What the Stripe verifier checks
 
 | Check | Evidence |
 | --- | --- |
@@ -150,16 +190,20 @@ verifier/
   checks.py              Criteria shared by both versions
   provider.py            Stripe sandbox adapter
   offline.py             In-memory test double
+  project.py             Project folders: stand-in API, app runs, and checks for any HTTP API
+examples/                Project folders for four APIs, and the format of samaritan.json
 repair/
-  workflow.py            The four checkpointed stages of one case
+  workflow.py            The checkpointed stages of one case
   workers.py             Omega and Tirion calls
-  scenarios.py           The planted bugs and their expected failures
+  scenarios.py           The planted Stripe bugs, and project folders as cases
+  draft.py               Drafts the checks for a new project
   queue.py               Persistent queue, retries, and heartbeat
   unattended.py          Timed unattended test: schedule, faults, and supervision
   report.py              Morning report and unattended-run verdict
 tests/
   test_repair.py         Baseline, checkpoint, and verdict contract tests
   test_proof.py          Baseline, fix, false-success, and weakened-guard checks
+  test_project.py        Examples, stand-in API, private checks, drafting, and project repairs
   test_provider.py       Stripe transport and credential guard tests
   test_queue.py          Order, approval, recovery, retry, and reporting tests
   test_sandbox.py        Stripe stage, key isolation, and redoing rejected fixes

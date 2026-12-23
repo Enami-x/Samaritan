@@ -1,4 +1,4 @@
-"""Persistent intake and single-worker scheduling for synthetic repair cases."""
+"""Persistent intake and single-worker scheduling for repair cases."""
 
 import fcntl
 import json
@@ -12,7 +12,7 @@ from threading import Event, Thread
 from verifier.provider import ProofBlocked
 
 from .report import morning_report
-from .scenarios import DEFAULT_SCENARIO, SCENARIOS
+from .scenarios import DEFAULT_SCENARIO, check_scenario
 from .state import Blocked, Case, NotReproduced, Retryable, atomic_write, timestamp
 from .workers import ROOT
 from .workflow import run_case
@@ -88,8 +88,7 @@ class Queue:
 
     def enqueue(self, case_id, *, scenario=DEFAULT_SCENARIO, requires_approval=False):
         case = Case(self.evidence, case_id)
-        if scenario not in SCENARIOS:
-            raise Blocked(f"Unknown scenario {scenario}. Choose from: {', '.join(SCENARIOS)}.")
+        check_scenario(scenario)
         now = timestamp()
         with case.locked(), self.db:
             self.db.execute("BEGIN IMMEDIATE")

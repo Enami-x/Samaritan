@@ -31,7 +31,7 @@ def worker_env():
     return {key: value for key, value in os.environ.items() if not key.startswith("STRIPE_")}
 
 
-def omega(case, role, *, prompt=None, candidate=None, receipt=None):
+def omega(case, role, *, prompt=None, candidate=None, receipt=None, project=None):
     launcher = shutil.which("omega")
     if launcher is None:
         raise Retryable("The installed Omega CLI is not on PATH.")
@@ -39,7 +39,8 @@ def omega(case, role, *, prompt=None, candidate=None, receipt=None):
     if role == "investigator":
         request["input"] = prompt
     elif role == "verifier":
-        request.update(python=sys.executable, candidate=str(candidate), receipt=str(receipt))
+        request.update(python=sys.executable, candidate=str(candidate), receipt=str(receipt),
+                       project=str(project) if project else None)
     else:
         raise Blocked("Unknown Omega worker role.")
     env = worker_env()

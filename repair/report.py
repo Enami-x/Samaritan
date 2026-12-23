@@ -151,7 +151,8 @@ def run_report(queue, plan, *, running=True):
     ]
     stripe = plan.get("provider") == "stripe"
     if stripe:
-        repairs = [case_id for case_id, case in plan["cases"].items() if case["expected"] == "solved"]
+        repairs = [case_id for case_id, case in plan["cases"].items()
+                   if case["expected"] == "solved" and not case.get("project")]
         confirmed = [case_id for case_id in repairs
                      if _stripe_status(queue.evidence / case_id / "baseline.json") == "fail"
                      and _stripe_status(queue.evidence / case_id / "sandbox.json") == "pass"]
@@ -176,7 +177,9 @@ def run_report(queue, plan, *, running=True):
               f"Worker restarts: {len(restarts)}, of which unplanned: {unplanned}. "
               f"Fixes the verifier rejected and the agents had to redo: {rejected}. Both faults were planned by this "
               "test, not natural failures. " + ("Payments were real Stripe test-mode payments, not live ones." if stripe
-              else "Repairs were checked with the offline test double, not Stripe."), "",
+              else "Stripe repairs were checked with the offline test double, not Stripe.")
+              + (" Repairs for other APIs were checked with local stand-ins, not the real APIs."
+                 if any(case.get("project") for case in plan["cases"].values()) else ""), "",
               "| Case | Added | Took | Attempts | Rejected fixes | Expected | Actual |",
               "| --- | --- | --- | --- | --- | --- | --- |"]
     for case_id, case in plan["cases"].items():

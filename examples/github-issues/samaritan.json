@@ -1,0 +1,272 @@
+{
+  "api": "GitHub REST API",
+  "complaint": "Our dashboard is missing issues. Small repositories look right, big ones do not.",
+  "reference": "api.md",
+  "app": "app",
+  "files": [
+    "sync_issues.py"
+  ],
+  "run": [
+    "python3",
+    "sync_issues.py"
+  ],
+  "env": {
+    "GITHUB_API_URL": "{api}",
+    "GITHUB_TOKEN": "example-token"
+  },
+  "checks": [
+    {
+      "check": "lists the issues of a small repository",
+      "api": [
+        {
+          "method": "GET",
+          "path": "/repos/acme/shop/issues",
+          "headers": {
+            "Authorization": "Bearer example-token"
+          },
+          "reply": {
+            "body": [
+              {
+                "number": 1,
+                "title": "Login fails"
+              },
+              {
+                "number": 2,
+                "title": "Typo"
+              }
+            ]
+          }
+        }
+      ],
+      "steps": [
+        {
+          "args": [
+            "acme/shop"
+          ],
+          "output": [
+            {
+              "number": 1,
+              "title": "Login fails"
+            },
+            {
+              "number": 2,
+              "title": "Typo"
+            }
+          ]
+        }
+      ],
+      "calls": [
+        {
+          "method": "GET",
+          "path": "/repos/acme/shop/issues",
+          "query": {
+            "state": "open"
+          },
+          "times": 1
+        }
+      ]
+    },
+    {
+      "check": "lists the issues on every page",
+      "api": [
+        {
+          "method": "GET",
+          "path": "/repositories/7/issues",
+          "query": {
+            "page": "2"
+          },
+          "headers": {
+            "Authorization": "Bearer example-token"
+          },
+          "reply": {
+            "body": [
+              {
+                "number": 1,
+                "title": "Oldest issue"
+              }
+            ]
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/repos/acme/shop/issues",
+          "headers": {
+            "Authorization": "Bearer example-token"
+          },
+          "reply": {
+            "headers": {
+              "Link": "<{api}/repositories/7/issues?page=2>; rel=\"next\", <{api}/repositories/7/issues?page=2>; rel=\"last\""
+            },
+            "body": [
+              {
+                "number": 101,
+                "title": "Newest issue"
+              }
+            ]
+          }
+        }
+      ],
+      "steps": [
+        {
+          "args": [
+            "acme/shop"
+          ],
+          "output": [
+            {
+              "number": 101,
+              "title": "Newest issue"
+            },
+            {
+              "number": 1,
+              "title": "Oldest issue"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "check": "follows the links GitHub gives, however many there are",
+      "private": true,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/repositories/7/issues",
+          "query": {
+            "after": "c3"
+          },
+          "headers": {
+            "Authorization": "Bearer example-token"
+          },
+          "reply": {
+            "headers": {
+              "Link": "<{api}/repositories/7/issues?before=c3>; rel=\"prev\""
+            },
+            "body": []
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/repositories/7/issues",
+          "query": {
+            "after": "b2"
+          },
+          "headers": {
+            "Authorization": "Bearer example-token"
+          },
+          "reply": {
+            "headers": {
+              "Link": "<{api}/repositories/7/issues?before=b2>; rel=\"prev\", <{api}/repositories/7/issues?after=c3>; rel=\"next\""
+            },
+            "body": [
+              {
+                "number": 3,
+                "title": "Third"
+              }
+            ]
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/repos/acme/shop/issues",
+          "headers": {
+            "Authorization": "Bearer example-token"
+          },
+          "reply": {
+            "headers": {
+              "Link": "<{api}/repositories/7/issues?after=b2>; rel=\"next\""
+            },
+            "body": [
+              {
+                "number": 9,
+                "title": "First"
+              }
+            ]
+          }
+        }
+      ],
+      "steps": [
+        {
+          "args": [
+            "acme/shop"
+          ],
+          "output": [
+            {
+              "number": 9,
+              "title": "First"
+            },
+            {
+              "number": 3,
+              "title": "Third"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "check": "leaves pull requests out",
+      "api": [
+        {
+          "method": "GET",
+          "path": "/repos/acme/shop/issues",
+          "headers": {
+            "Authorization": "Bearer example-token"
+          },
+          "reply": {
+            "body": [
+              {
+                "number": 4,
+                "title": "Real issue"
+              },
+              {
+                "number": 5,
+                "title": "A change",
+                "pull_request": {
+                  "url": "https://api.github.com/repos/acme/shop/pulls/5"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "steps": [
+        {
+          "args": [
+            "acme/shop"
+          ],
+          "output": [
+            {
+              "number": 4,
+              "title": "Real issue"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "check": "reports an error instead of an empty list",
+      "api": [
+        {
+          "method": "GET",
+          "path": "/repos/acme/shop/issues",
+          "headers": {
+            "Authorization": "Bearer example-token"
+          },
+          "reply": {
+            "status": 500,
+            "body": {
+              "message": "Server Error"
+            }
+          }
+        }
+      ],
+      "steps": [
+        {
+          "args": [
+            "acme/shop"
+          ],
+          "exit": "error"
+        }
+      ]
+    }
+  ]
+}
