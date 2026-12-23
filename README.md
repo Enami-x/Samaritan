@@ -2,6 +2,8 @@
 
 Samaritan rescues stalled API integrations. Give it an app, notes about the API it uses and the customer's complaint. It reproduces the failure, has Omega investigate it and Tirion fix a separate copy of the app, and lets an independent verifier decide whether the fix works. Cases can wait in a queue that runs unattended, survives crashes and outages, and reports what happened.
 
+**[See the report of the 6.5-hour unattended run](https://enami-x.github.io/Samaritan/).** Samaritan fixed all 19 planted Stripe bugs with no human help, through a killed worker and an Omega outage. Select a case to see what was wrong, what changed and how the fix was checked.
+
 It works with HTTP APIs in two ways:
 
 - **Any HTTP API**, described in a [project folder](examples/README.md) rather than in code. Repairs are judged against a local stand-in for the API.
@@ -149,7 +151,7 @@ Add `--provider stripe` to either command to judge every repair with real Stripe
 read -rs STRIPE_SECRET_KEY && export STRIPE_SECRET_KEY
 ```
 
-Each run has its own queue and evidence in `evidence/unattended/<time>-<plan>-<provider>/`, and `evidence/unattended/latest` points to the newest. `report.md` there is refreshed every minute, so most of it survives even a power loss. `--status` also checks that the run's process still exists: if it died, the status is `STOPPED` and only the time up to its last recorded event counts. The run passes only if all of these hold:
+Each run has its own queue and evidence in `evidence/unattended/<time>-<plan>-<provider>/`, and `evidence/unattended/latest` points to the newest. `report.md` there is refreshed every minute, so most of it survives even a power loss. `report.html` shows the same result as a page: one box per case that opens to say what was wrong, what was changed and whether it is fixed, and a timeline of the run. It is a single file that opens in any browser without a connection. To make it for an earlier run, use `python3 -m repair unattended --page evidence/unattended/<run>`. `--status` also checks that the run's process still exists: if it died, the status is `STOPPED` and only the time up to its last recorded event counts. The run passes only if all of these hold:
 
 - It ran for at least 6 hours.
 - The worker's own heartbeats never have a gap longer than 5 minutes, which also exposes a host that slept.
@@ -200,9 +202,12 @@ repair/
   queue.py               Persistent queue, retries, and heartbeat
   unattended.py          Timed unattended test: schedule, faults, and supervision
   report.py              Morning report and unattended-run verdict
+  page.py, page.html     The same verdict as a web page
+docs/index.html          The published report, a copy of that run's report.html
 tests/
   test_repair.py         Baseline, checkpoint, and verdict contract tests
   test_proof.py          Baseline, fix, false-success, and weakened-guard checks
+  test_page.py           The report page for passed, failed and running runs
   test_project.py        Examples, stand-in API, private checks, drafting, and project repairs
   test_provider.py       Stripe transport and credential guard tests
   test_queue.py          Order, approval, recovery, retry, and reporting tests

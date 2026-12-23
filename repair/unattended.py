@@ -17,7 +17,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from threading import Event
 
-from .queue import Queue
+from .page import PAGE_FILE, render_page
+from .queue import QUEUE_DB, Queue
 from .report import run_report
 from .scenarios import SCENARIOS
 from .state import Blocked, Case, atomic_write, timestamp
@@ -172,6 +173,10 @@ class Supervisor:
     def write_report(self, queue):
         text, passed = run_report(queue, self.details)
         atomic_write(self.directory / REPORT_FILE, text.encode("utf-8"))
+        try:
+            atomic_write(self.directory / PAGE_FILE, render_page(queue, self.details).encode("utf-8"))
+        except Exception as exc:  # a page that cannot be drawn must never end the run
+            self.log({"at": timestamp(), "event": "page_failed", "reason": repr(exc)[:500]})
         self.report_due = time.time() + 60
         return passed
 
@@ -300,6 +305,18 @@ def announce(directory):
     return 0
 
 
+def write_page(directory):
+    if not (directory / "plan.json").is_file() or not (directory / QUEUE_DB).is_file():
+        print(f"{directory} is not the directory of an unattended run.", file=sys.stderr)
+        return 2
+    running = directory == (HOME / "latest").resolve() and is_running()
+    details = json.loads((directory / "plan.json").read_text(encoding="utf-8"))
+    with Queue.open(directory) as queue:
+        atomic_write(directory / PAGE_FILE, render_page(queue, details, running=running).encode("utf-8"))
+    print(directory / PAGE_FILE)
+    return 0
+
+
 def main(argv):
     parser = argparse.ArgumentParser(prog="python3 -m repair unattended", description=__doc__.splitlines()[0])
     length = parser.add_mutually_exclusive_group()
@@ -310,9 +327,13 @@ def main(argv):
     parser.add_argument("--provider", choices=PROVIDERS, default="offline",
                         help="Judge repairs with simulated payments or Stripe's sandbox.")
     parser.add_argument("--status", action="store_true", help="Print the report of the latest run and exit.")
+    parser.add_argument("--page", type=Path, nargs="?", const=HOME / "latest", metavar="RUN",
+                        help=f"Write {PAGE_FILE} for a recorded run, by default the latest, and exit.")
     parser.add_argument("--stop", action="store_true", help="End the current run early; it still writes its report.")
     args = parser.parse_args(argv)
     latest = HOME / "latest"
+    if args.page:
+        return write_page(args.page.resolve())
     if args.status or args.stop:
         if not (latest / "plan.json").is_file():
             print("No unattended run has been started.", file=sys.stderr)
