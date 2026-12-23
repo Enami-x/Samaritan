@@ -151,7 +151,7 @@ Add `--provider stripe` to either command to judge every repair with real Stripe
 read -rs STRIPE_SECRET_KEY && export STRIPE_SECRET_KEY
 ```
 
-Each run has its own queue and evidence in `evidence/unattended/<time>-<plan>-<provider>/`, and `evidence/unattended/latest` points to the newest. `report.md` there is refreshed every minute, so most of it survives even a power loss. `report.html` shows the same result as a page: one box per case that opens to say what was wrong, what was changed and whether it is fixed, and a timeline of the run. It is a single file that opens in any browser without a connection. To make it for an earlier run, use `python3 -m repair unattended --page evidence/unattended/<run>`. `--status` also checks that the run's process still exists: if it died, the status is `STOPPED` and only the time up to its last recorded event counts. The run passes only if all of these hold:
+Each run has its own queue and evidence in `evidence/unattended/<time>-<plan>-<provider>/`, and `evidence/unattended/latest` points to the newest. `report.md` there is refreshed every minute, so most of it survives even a power loss. `report.html` shows the same result as a page: one box per case that opens to say what was wrong, what was changed and whether it is fixed, and a timeline of the run. It is a single file that opens in any browser without a connection. To make it for an earlier run, use `python3 -m repair unattended --page evidence/unattended/<run>`. The [published report](https://enami-x.github.io/Samaritan/) is this page for the recorded 6.5-hour run, kept on the `gh-pages` branch. `--status` also checks that the run's process still exists: if it died, the status is `STOPPED` and only the time up to its last recorded event counts. The run passes only if all of these hold:
 
 - It ran for at least 6 hours.
 - The worker's own heartbeats never have a gap longer than 5 minutes, which also exposes a host that slept.
@@ -203,7 +203,6 @@ repair/
   unattended.py          Timed unattended test: schedule, faults, and supervision
   report.py              Morning report and unattended-run verdict
   page.py, page.html     The same verdict as a web page
-docs/index.html          The published report, a copy of that run's report.html
 tests/
   test_repair.py         Baseline, checkpoint, and verdict contract tests
   test_proof.py          Baseline, fix, false-success, and weakened-guard checks
