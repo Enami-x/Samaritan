@@ -49,9 +49,13 @@ def run_verifier(case, directory, provider, output):
         )
     case.text(output, process.stdout)
     status = {0: "pass", 1: "fail"}.get(process.returncode)
+    try:
+        report = json.loads(process.stdout)
+    except ValueError:  # Python also exits 1 when the verifier crashes, so that alone is not a verdict.
+        status = None
     if status is None:
         raise Retryable(f"The {provider} verifier reached no verdict: {blocked_reason(process)}")
-    return status, parse_report(json.loads(process.stdout), "candidate", status, provider)
+    return status, parse_report(report, "candidate", status, provider)
 
 
 def blocked_reason(process):

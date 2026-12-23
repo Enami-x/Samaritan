@@ -57,6 +57,8 @@ class StandInTools:
         if provider == "stripe" and directory.name == "candidate" and self.sandbox_verdict == "blocked":
             return subprocess.CompletedProcess(
                 command, 2, '{"provider": "stripe-sandbox", "status": "blocked", "reason": "Cannot reach Stripe."}', "")
+        if provider == "stripe" and directory.name == "candidate" and self.sandbox_verdict == "crash":
+            return subprocess.CompletedProcess(command, 1, "", "Traceback (most recent call last):")
         if provider == "stripe" and directory.name == "candidate" and self.sandbox_verdict == "fail":
             directory = directory.parent / "source"
         done = self.verify("offline", directory)
@@ -112,8 +114,9 @@ class SandboxStageTests(CaseTests):
         self.assertEqual([entry["report"] for entry in state["rejected"]], ["sandbox.json"] * 2)
 
     def test_stripe_outage_is_retried_without_repeating_the_repair(self):
-        with self.assertRaisesRegex(Retryable, "Cannot reach Stripe."):
-            self.run_with(StandInTools("blocked"), provider="stripe")
+        for trouble, reason in (("blocked", "Cannot reach Stripe."), ("crash", "no verdict: it exited 1.")):
+            with self.subTest(trouble), self.assertRaisesRegex(Retryable, reason):
+                self.run_with(StandInTools(trouble), provider="stripe")
         tools = StandInTools()
         self.assertEqual(self.run_with(tools), 0)
         self.assertEqual([name for name, _ in tools.calls], ["verifier stripe candidate"])

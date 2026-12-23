@@ -1,6 +1,9 @@
 import io
 import json
+import socket
+import ssl
 import unittest
+from http.client import IncompleteRead
 from urllib.error import HTTPError, URLError
 from unittest.mock import patch
 
@@ -8,6 +11,17 @@ from verifier.provider import ProofBlocked, StripeSandbox
 
 
 TEST_KEY = "rk_test_NotAnActualKey"
+
+
+class CutOff(io.BytesIO):
+    """A response whose connection is lost while its body is being read."""
+
+    def __init__(self, error):
+        super().__init__()
+        self.error = error
+
+    def read(self, *_):
+        raise self.error
 
 
 class StripeTests(unittest.TestCase):
@@ -77,6 +91,21 @@ class StripeTests(unittest.TestCase):
                       HTTPError("https://api.stripe.com", 402, TEST_KEY, {}, io.BytesIO(b"not JSON"))):
             stripe = StripeSandbox(TEST_KEY)
             with self.subTest(error_type=type(error)), patch.object(stripe._opener, "open", side_effect=error):
+                with self.assertRaises(ProofBlocked) as caught:
+                    stripe._request("POST", "/v1/payment_intents", {}, idempotency_key="test", decline=True)
+                self.assertNotIn(TEST_KEY, str(caught.exception))
+
+    def test_connection_lost_during_a_request_is_blocked(self):
+        def error_page(code):
+            return HTTPError("https://api.stripe.com", code, "ignored", {}, CutOff(socket.timeout()))
+
+        for name, outcome in (
+            ("no reply", socket.timeout(TEST_KEY)), ("secure connection cut", ssl.SSLError(TEST_KEY)),
+            ("reply cut short", CutOff(IncompleteRead(TEST_KEY.encode()))), ("reply stalled", CutOff(socket.timeout())),
+            ("error page cut short", error_page(500)), ("decline that cannot be read", error_page(402)),
+        ):
+            stripe = StripeSandbox(TEST_KEY)
+            with self.subTest(name), patch.object(stripe._opener, "open", side_effect=[outcome]):
                 with self.assertRaises(ProofBlocked) as caught:
                     stripe._request("POST", "/v1/payment_intents", {}, idempotency_key="test", decline=True)
                 self.assertNotIn(TEST_KEY, str(caught.exception))

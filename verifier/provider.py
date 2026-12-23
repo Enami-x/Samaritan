@@ -3,7 +3,8 @@
 import json
 import re
 import time
-from urllib.error import HTTPError, URLError
+from http.client import HTTPException
+from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
@@ -65,14 +66,14 @@ class StripeSandbox:
             with exc:
                 try:
                     error = json.load(exc)["error"]
-                except (ValueError, KeyError, TypeError):
+                except (ValueError, KeyError, TypeError, OSError, HTTPException):
                     error = None
             if decline and exc.code == 402 and isinstance(error, dict) and error.get("code") == "card_declined":
                 return None
             details = stripe_error_details(error)
             hint = " Check sandbox key permissions." if exc.code in (401, 403) else ""
             raise ProofBlocked(f"Stripe {method} {path} returned HTTP {exc.code}{details}.{hint}") from None
-        except (URLError, TimeoutError, ConnectionError):
+        except (OSError, HTTPException):  # Also a connection lost mid-request, which urllib does not wrap.
             raise ProofBlocked(f"Cannot reach Stripe for {method} {path}.") from None
         except (ValueError, TypeError):
             pass
