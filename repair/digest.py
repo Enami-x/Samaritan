@@ -16,7 +16,8 @@ from .report import _seconds, judge_run
 
 DIGEST_FILE = "digest.eml"
 SETTINGS = ("SAMARITAN_EMAIL_TO", "SAMARITAN_SMTP_USER", "SAMARITAN_SMTP_PASSWORD")
-SMTP_HOST = "smtp.gmail.com"  # unless SAMARITAN_SMTP_HOST names another server that speaks TLS on port 465
+SMTP_HOST = "smtp.gmail.com"  # unless SAMARITAN_SMTP_HOST names another server that speaks TLS on this port
+SMTP_PORT = 465
 SEND_AFTER = (0, 60, 300)  # seconds to wait before each attempt
 ON_PURPOSE = "The test did this on purpose."
 FONT = "font-family:'Helvetica Neue','Segoe UI',Arial,sans-serif"
@@ -243,9 +244,12 @@ def missing_settings():
 
 
 def connect():
-    """Sign in to the mail server over TLS with a checked certificate."""
-    server = smtplib.SMTP_SSL(os.environ.get("SAMARITAN_SMTP_HOST") or SMTP_HOST, 465, timeout=30,
-                              context=ssl.create_default_context())
+    """Sign in to the mail server, but only over modern TLS and only if its certificate proves who it is."""
+    context = ssl.create_default_context()
+    context.minimum_version = ssl.TLSVersion.TLSv1_2
+    context.check_hostname = True
+    context.verify_mode = ssl.CERT_REQUIRED
+    server = smtplib.SMTP_SSL(os.environ.get("SAMARITAN_SMTP_HOST") or SMTP_HOST, SMTP_PORT, timeout=30, context=context)
     try:
         server.login(os.environ[SETTINGS[1]], os.environ[SETTINGS[2]])
     except BaseException:

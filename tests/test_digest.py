@@ -86,6 +86,7 @@ class DigestTests(unittest.TestCase):
         context = connect.call_args.kwargs["context"]
         self.assertTrue(context.check_hostname)
         self.assertEqual(context.verify_mode, ssl.CERT_REQUIRED)
+        self.assertGreaterEqual(context.minimum_version, ssl.TLSVersion.TLSv1_2)
         sent, = server.send_message.call_args.args
         self.assertEqual((sent["To"], sent["From"]), (MAIL["SAMARITAN_EMAIL_TO"], MAIL["SAMARITAN_SMTP_USER"]))
 
