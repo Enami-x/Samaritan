@@ -28,7 +28,8 @@ def run_child(command, **options):
 
 
 def worker_env():
-    return {key: value for key, value in os.environ.items() if not key.startswith("STRIPE_")}
+    """What agents may see: neither the Stripe key nor the mail password."""
+    return {key: value for key, value in os.environ.items() if not key.startswith(("STRIPE_", "SAMARITAN_"))}
 
 
 def omega(case, role, *, prompt=None, candidate=None, receipt=None, project=None):

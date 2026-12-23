@@ -162,6 +162,19 @@ Each run has its own queue and evidence in `evidence/unattended/<time>-<plan>-<p
 
 Do not edit the checkout during a run; a change to `verifier/` or `fixtures/` blocks cases already started. The supervisor itself is not restarted if it dies or the host reboots.
 
+### The morning email
+
+When a run ends, it also writes `digest.eml`: an email that starts with the cases that need a person, then everything that went wrong, and only then what was fixed. The full report is attached. To make it for an earlier run, use `python3 -m repair unattended --digest evidence/unattended/<run>`, and add `--send` to send it.
+
+Nothing is sent unless you give an address. Set these in the terminal that starts the run. Samaritan signs in to the mail server before the run starts, so a wrong password shows up at once and not six hours later:
+
+```sh
+export SAMARITAN_EMAIL_TO=you@example.com SAMARITAN_SMTP_USER=sender@example.com
+read -rs SAMARITAN_SMTP_PASSWORD && export SAMARITAN_SMTP_PASSWORD
+```
+
+The server is Gmail's unless `SAMARITAN_SMTP_HOST` names another one that speaks TLS on port 465. Gmail needs an app password, not your normal one. The agents and the apps they repair never see these settings, and the saved email contains no addresses.
+
 ## What the Stripe verifier checks
 
 | Check | Evidence |
@@ -203,10 +216,12 @@ repair/
   unattended.py          Timed unattended test: schedule, faults, and supervision
   report.py              Morning report and unattended-run verdict
   page.py, page.html     The same verdict as a web page
+  digest.py              The same verdict as an email, trouble first
 tests/
   test_repair.py         Baseline, checkpoint, and verdict contract tests
   test_proof.py          Baseline, fix, false-success, and weakened-guard checks
   test_page.py           The report page for passed, failed and running runs
+  test_digest.py         The email's order, honesty, delivery and secrecy
   test_project.py        Examples, stand-in API, private checks, drafting, and project repairs
   test_provider.py       Stripe transport and credential guard tests
   test_queue.py          Order, approval, recovery, retry, and reporting tests
