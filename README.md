@@ -48,7 +48,7 @@ python3 -m verifier --provider offline --candidate-dir evidence/payment-webhook-
 
 `--provider stripe` judges the case with real Stripe test-mode payments. The bug must first be reproduced against Stripe's sandbox, and after the offline proof a fifth stage repeats all seven checks on the candidate there, saved as `sandbox.json`. Set `STRIPE_SECRET_KEY` as described above. The orchestrator gives the key only to the verifier processes it starts itself; Omega and Tirion never receive it. Each repaired case creates four sandbox PaymentIntents. A Stripe outage is retried without repeating the repair.
 
-The flow accepts only the baseline failures the scenario plants and all seven passing candidate checks. Exit codes: `0` verified, `1` candidate failed checks, `2` blocked. This milestone executes synthetic source only; the worker-tool restriction is not a general security boundary for arbitrary customer code.
+The flow accepts only the baseline failures the scenario plants and all seven passing candidate checks. If the verifier rejects a fix, its files move to `evidence/<case>/attempt-1/` and the agents start again from the original app, now with the rejected diff and the checks it failed. A case gets three fixes in all, and the report lists every rejected one. Exit codes: `0` verified, `1` all three candidates failed checks, `2` blocked. This milestone executes synthetic source only; the worker-tool restriction is not a general security boundary for arbitrary customer code.
 
 ## Overnight queue
 
@@ -71,9 +71,9 @@ python3 -m repair queue enqueue overnight-webhook
 nohup python3 -m repair queue work > evidence/overnight-worker.log 2>&1 &
 ```
 
-You can enqueue more cases from another terminal while it runs. Keep the host awake. `SIGTERM` or Ctrl-C tells the worker to stop after its current case, which can take several minutes if an agent is slow; use `SIGKILL` only if you cannot wait. After an abrupt stop, start the same worker command again: it recovers any unfinished claim and resumes at that case's last completed checkpoint. An interrupted, uncheckpointed stage may run again. Only one queue worker per queue directory can run at a time; `queue --evidence DIR` selects a directory other than `evidence/`. Existing single-case commands still work for cases not owned by the queue.
+You can enqueue more cases from another terminal while it runs. Keep the host awake. `nohup` does not protect the worker from an app that kills everything it started in its built-in terminal, as the Claude desktop app does when it updates itself; use a standalone terminal app. `SIGTERM` or Ctrl-C tells the worker to stop after its current case, which can take several minutes if an agent is slow; use `SIGKILL` only if you cannot wait. After an abrupt stop, start the same worker command again: it recovers any unfinished claim and resumes at that case's last completed checkpoint. An interrupted, uncheckpointed stage may run again. Only one queue worker per queue directory can run at a time; `queue --evidence DIR` selects a directory other than `evidence/`. Existing single-case commands still work for cases not owned by the queue.
 
-If an agent or tool fails to deliver, for example because Omega is missing, exits with an error or times out, the worker retries that case by itself after about 1, 2, 4, 8 and 15 minutes while other cases go ahead. After that it is blocked for a human. `--drain` does not wait for retries and blocks the case at once. Missing approval, an app that passes every check, changed evidence, and a candidate that fails its checks are never retried automatically. The worker also records a `heartbeat` event every minute.
+If an agent or tool fails to deliver, for example because Omega is missing, exits with an error or times out, the worker retries that case by itself after about 1, 2, 4, 8 and 15 minutes while other cases go ahead. After that it is blocked for a human. `--drain` does not wait for retries and blocks the case at once. Missing approval, an app that passes every check, changed evidence, and a case whose three fixes all failed their checks are never retried automatically. The worker also records a `heartbeat` event every minute.
 
 Whenever the worker stops, it writes the current report to `evidence/morning-report.md` (overwriting the previous one) and logs `report_written`, or `report_failed` if the file could not be written. That covers `--drain` finishing, `SIGTERM` or Ctrl-C after the current case, and an unexpected crash, in which case the report shows the unfinished case as `running`. It does not cover `SIGKILL`, power loss, or a host that sleeps, so check the worker log if the file is missing or stale. You can also generate the report at any time, or inspect the persisted UTC event history:
 
@@ -82,7 +82,7 @@ python3 -m repair queue report > evidence/morning-report.md
 python3 -m repair queue events
 ```
 
-For a blocked approval case, obtain the customer's approval before recording it with `python3 -m repair queue approve overnight-missing-approval`. The same case becomes eligible again. If a case was blocked by a repair/tool error, resolve the reported error and run `python3 -m repair queue retry CASE_ID` to keep its completed checkpoints. A case with a failing candidate is reported as failed, not solved. The report includes all queued cases in this checkout, including smoke tests, and references any saved baseline, patch, candidate verification, and case log.
+For a blocked approval case, obtain the customer's approval before recording it with `python3 -m repair queue approve overnight-missing-approval`. The same case becomes eligible again. If a case was blocked by a repair/tool error, resolve the reported error and run `python3 -m repair queue retry CASE_ID` to keep its completed checkpoints. A case whose last candidate fails is reported as failed, not solved. The report includes all queued cases in this checkout, including smoke tests, and references any saved baseline, patch, candidate verification, and case log.
 
 ## Six-hour unattended test
 
@@ -97,9 +97,11 @@ python3 -m repair unattended --rehearsal
 Then plug the Mac in, keep the lid open, and start the long run. It refuses to start on battery power or without `omega`, `node` and `tirion` on `PATH`, and it blocks idle sleep while it runs:
 
 ```sh
-nohup python3 -m repair unattended > evidence/unattended.log 2>&1 &
+python3 -m repair unattended
 python3 -m repair unattended --status
 ```
+
+The command returns once the run is up, or says why it did not start. The run then belongs to no terminal, so closing the terminal, or an app that updates itself and kills its terminals, does not end it. `--stop` ends it early, after the current case. Its own output goes to `supervisor.log` in the run's evidence directory.
 
 Add `--provider stripe` to either command to judge every repair with real Stripe test-mode payments. This is closer to real use, and it makes the run depend on Stripe being reachable. Before starting, it runs the verifier's known fixtures against your sandbox and refuses to start if the key, its permissions or the API version do not work. Read the key without leaving it in your shell history:
 
@@ -107,16 +109,16 @@ Add `--provider stripe` to either command to judge every repair with real Stripe
 read -rs STRIPE_SECRET_KEY && export STRIPE_SECRET_KEY
 ```
 
-Each run has its own queue and evidence in `evidence/unattended/<time>-<plan>-<provider>/`, and `evidence/unattended/latest` points to the newest. `report.md` there is refreshed every minute, so most of it survives even a power loss. The run passes only if all of these hold:
+Each run has its own queue and evidence in `evidence/unattended/<time>-<plan>-<provider>/`, and `evidence/unattended/latest` points to the newest. `report.md` there is refreshed every minute, so most of it survives even a power loss. `--status` also checks that the run's process still exists: if it died, the status is `STOPPED` and only the time up to its last recorded event counts. The run passes only if all of these hold:
 
 - It ran for at least 6 hours.
 - The worker's own heartbeats never have a gap longer than 5 minutes, which also exposes a host that slept.
 - Nobody ran `approve` or `retry` during the run.
-- Every case ended as planned: the bugs solved, the healthy apps not reproduced, the unapproved case still blocked.
+- Every case ended as planned: the bugs solved, within three fixes each, the healthy apps not reproduced, the unapproved case still blocked.
 - The killed worker's case resumed, and at least one case hit by the outage retried by itself.
 - With `--provider stripe`, every bug was reproduced and every fix confirmed against Stripe's sandbox.
 
-Do not edit the checkout during a run; a change to `verifier/` or `fixtures/` blocks cases already started. `SIGTERM` to the supervisor ends the run early and still writes the report. The supervisor itself is not restarted if it dies or the host reboots.
+Do not edit the checkout during a run; a change to `verifier/` or `fixtures/` blocks cases already started. The supervisor itself is not restarted if it dies or the host reboots.
 
 ## What the verifier checks
 
@@ -160,9 +162,9 @@ tests/
   test_proof.py          Baseline, fix, false-success, and weakened-guard checks
   test_provider.py       Stripe transport and credential guard tests
   test_queue.py          Order, approval, recovery, retry, and reporting tests
-  test_sandbox.py        Stripe stage, key isolation, and its report requirement
+  test_sandbox.py        Stripe stage, key isolation, and redoing rejected fixes
   test_scenarios.py      Every planted bug fails exactly its intended checks
-  test_unattended.py     Compressed end-to-end run with stand-in agents, and verdict tests
+  test_unattended.py     Compressed end-to-end run, surviving a closed terminal, and verdict tests
 ```
 
 Stripe references: [test cards and sandboxes](https://docs.stripe.com/testing), [PaymentIntents](https://docs.stripe.com/payments/payment-intents), [Events](https://docs.stripe.com/api/events/list), and [Charges](https://docs.stripe.com/api/charges/list).

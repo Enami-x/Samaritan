@@ -19,6 +19,10 @@ from .workers import ROOT, omega, repair_with_tirion, run_child, worker_call
 
 
 API_DOC = ROOT / "repair/stripe-events.md"
+MAX_REPAIRS = 3  # The first fix and two more, each told why the ones before it were rejected.
+REPAIR_FILES = ("candidate", "patch.diff", "repair-brief.md", "patched.json", "sandbox.json", "verification-note.md",
+                "omega-investigator.jsonl", "omega-investigator.stderr.log", "tirion.result.json",
+                "tirion.stderr.log", "omega-verifier.jsonl", "omega-verifier.stderr.log")
 PROVIDERS = {"offline": "offline-test-double", "stripe": "stripe-sandbox"}
 
 
@@ -58,9 +62,13 @@ def blocked_reason(process):
         return f"it exited {process.returncode}."
 
 
+def failures_in(checks):
+    return [check for check in checks if not check["passed"]]
+
+
 def baseline(case, scenario, provider="offline"):
     _, checks = run_verifier(case, case.path / "source", provider, "baseline.json")
-    failures = [check for check in checks if not check["passed"]]
+    failures = failures_in(checks)
     failed = [check["check"] for check in failures]
     if tuple(failed) != scenario.failing:
         raise Blocked(f"The baseline failed {failed}, not the checks this synthetic bug should fail.")
@@ -71,7 +79,39 @@ def baseline(case, scenario, provider="offline"):
             "evidence_sha256": digest((case.path / "baseline.json", case.path / "baseline-failure.json"))}
 
 
-def investigate(case, scenario):
+def reject(case, state):
+    """Set a fix that failed its checks aside, with its evidence, so the agents can start again knowing why."""
+    completed, rejected = state["completed"], state.get("rejected", [])
+    archive = case.path / f"attempt-{len(rejected) + 1}"
+    archive.mkdir(mode=0o700, exist_ok=True)
+    for name in REPAIR_FILES:  # After a crash in this loop, the checkpoint still leads back here to finish it.
+        if (case.path / name).exists():
+            os.replace(case.path / name, archive / name)
+    report = "patched.json" if completed["verification"]["status"] == "fail" else "sandbox.json"
+    checks = json.loads((archive / report).read_text(encoding="utf-8"))["results"][0]["checks"]
+    entry = {"directory": archive.name, "report": report,
+             "failed_checks": [check["check"] for check in failures_in(checks)],
+             "stages": {stage: evidence for stage, evidence in completed.items() if stage != "baseline"}}
+    state["rejected"] = [*rejected, entry]
+    state["completed"] = {"baseline": completed["baseline"]}
+    case.json("checkpoint.json", state)
+    case.log("fix_rejected", directory=archive.name, report=report, failed_checks=entry["failed_checks"],
+             next_stage="investigation")
+
+
+def rejected_fixes(case, state):
+    """What the agents are told about earlier fixes: the diff and the verifier's own findings, nothing else."""
+    parts = []
+    for entry in state.get("rejected", []):
+        archive = case.path / entry["directory"]
+        checks = json.loads((archive / entry["report"]).read_text(encoding="utf-8"))["results"][0]["checks"]
+        parts.append("An earlier fix was rejected by the independent verifier and undone. Do not repeat its mistake.\n"
+                     f"Its diff:\n{(archive / 'patch.diff').read_text(encoding='utf-8')}\n"
+                     f"The checks it failed:\n{json.dumps(failures_in(checks))}\n\n")
+    return "".join(parts)
+
+
+def investigate(case, scenario, state):
     files = "\n\n".join(f"Customer {name}:\n{text}" for name, text in scenario.sources().items())
     prompt = (
         "Write a short, actionable repair brief for a coding agent. Explain the likely cause, the smallest "
@@ -80,6 +120,7 @@ def investigate(case, scenario):
         f"Customer complaint:\n{scenario.complaint}\n\n"
         f"Observed failing checks:\n{json.dumps(case.load('baseline-failure.json'))}\n\n"
         f"Stripe reference:\n{API_DOC.read_text(encoding='utf-8')}\n\n"
+        f"{rejected_fixes(case, state)}"
         f"{files}"
     )
     run_id, brief = omega(case, "investigator", prompt=prompt)
@@ -89,7 +130,7 @@ def investigate(case, scenario):
     return {"omega_run_id": run_id}
 
 
-def build(case, scenario, worker_dir=None):
+def build(case, scenario, state, worker_dir=None):
     originals = scenario.sources()
     with (TemporaryDirectory(prefix="samaritan-tirion-") if worker_dir is None
           else nullcontext(worker_dir)) as work:
@@ -104,6 +145,8 @@ def build(case, scenario, worker_dir=None):
                 "do not access other workspaces. The independent verifier runs elsewhere; do not "
                 "claim its results. Do not commit. The investigator's brief is below.\n\n")
         task += (case.path / "repair-brief.md").read_text(encoding="utf-8")
+        earlier = rejected_fixes(case, state)  # Directly from the verifier, in case the brief is what went wrong.
+        task += f"\n{earlier}" if earlier else ""
         atomic_write(directory / "repair-brief.md", task.encode())
         result = repair_with_tirion(case, directory)
         try:
@@ -203,10 +246,25 @@ def run_case(case, *, scenario=None, provider=None, worker_dir=None, wait_after_
     case.log("resumed" if completed else "started", **details)
     if "baseline" not in completed:
         case.checkpoint(state, "baseline", **baseline(case, scenario, provider))
+    while True:
+        status = repair_once(case, scenario, state, provider, worker_dir, wait_after_patch)
+        fixes = len(state.get("rejected", [])) + 1
+        if status == "pass" or fixes >= MAX_REPAIRS:
+            break
+        reject(case, state)
+    case.log("verdict", status=status, provider=provider, fixes_tried=fixes,
+             baseline_failed=state["completed"]["baseline"]["failed_checks"],
+             patched_report="patched.json", patch="patch.diff")
+    return 0 if status == "pass" else 1
+
+
+def repair_once(case, scenario, state, provider, worker_dir, wait_after_patch):
+    """Take one fix from its next unfinished stage to the verifier's verdict."""
+    completed = state["completed"]
     if "investigation" not in completed:
-        case.checkpoint(state, "investigation", **investigate(case, scenario))
+        case.checkpoint(state, "investigation", **investigate(case, scenario, state))
     if "patch" not in completed:
-        case.checkpoint(state, "patch", **build(case, scenario, worker_dir))
+        case.checkpoint(state, "patch", **build(case, scenario, state, worker_dir))
         if wait_after_patch:
             wait_for_stop(case, completed["patch"])
     if "verification" not in completed:
@@ -217,6 +275,4 @@ def run_case(case, *, scenario=None, provider=None, worker_dir=None, wait_after_
         if "sandbox" not in completed:
             case.checkpoint(state, "sandbox", **confirm_in_sandbox(case, completed["patch"]["candidate_sha256"]))
         status = completed["sandbox"]["status"]
-    case.log("verdict", status=status, provider=provider, baseline_failed=completed["baseline"]["failed_checks"],
-             patched_report="patched.json", patch="patch.diff")
-    return 0 if status == "pass" else 1
+    return status

@@ -15,7 +15,7 @@ from repair.scenarios import SCENARIOS
 from repair.state import Blocked, Case, Retryable, STAGES
 from repair.unattended import main as unattended_main
 from repair.workers import ROOT
-from repair.workflow import run_case
+from repair.workflow import MAX_REPAIRS, run_case
 
 
 KEY = "sk_test_NotAnActualKey"
@@ -25,20 +25,25 @@ REAL_RUN = subprocess.run
 class StandInTools:
     """Answers each child process: agents are faked, and Stripe is the offline double under Stripe's name."""
 
-    def __init__(self, sandbox_verdict=None):
-        self.sandbox_verdict, self.calls = sandbox_verdict, []
+    def __init__(self, sandbox_verdict=None, wrong_fixes=0):
+        self.sandbox_verdict, self.wrong_fixes, self.calls, self.prompts = sandbox_verdict, wrong_fixes, [], []
 
     def __call__(self, command, **options):
         environment = options.get("env")
         environment = dict(os.environ if environment is None else environment)
         if command[0] == "tirion":
             self.calls.append(("tirion", environment))
-            for name, text in SCENARIOS["healthy-app"].sources().items():
+            self.prompts.append((Path(options["cwd"]) / "repair-brief.md").read_text())
+            fix = "fulfills-declined" if self.wrong_fixes > 0 else "healthy-app"
+            self.wrong_fixes -= 1
+            for name, text in SCENARIOS[fix].sources().items():
                 (Path(options["cwd"]) / name).write_text(text)
             return subprocess.CompletedProcess(command, 0, '{"exit_code": 0, "model_steps": 1}', "")
         if command[0] == "node":
             request = json.loads(options["input"])
             self.calls.append((f"omega {request['role']}", environment))
+            if request["role"] == "investigator":
+                self.prompts.append(request["input"])
             if request["role"] == "verifier":
                 done = self.verify("offline", request["candidate"])
                 Path(request["receipt"]).write_text(
@@ -65,7 +70,7 @@ class StandInTools:
                         cwd=ROOT, env={}, capture_output=True, text=True)
 
 
-class SandboxStageTests(unittest.TestCase):
+class CaseTests(unittest.TestCase):
     def setUp(self):
         directory = TemporaryDirectory()
         self.addCleanup(directory.cleanup)
@@ -78,6 +83,8 @@ class SandboxStageTests(unittest.TestCase):
               patch("repair.workers.subprocess.run", side_effect=tools)):
             return run_case(self.case, **options)
 
+
+class SandboxStageTests(CaseTests):
     def test_only_the_stripe_verifier_gets_the_key_and_no_file_keeps_it(self):
         tools = StandInTools()
         self.assertEqual(self.run_with(tools, provider="stripe"), 0)
@@ -100,7 +107,9 @@ class SandboxStageTests(unittest.TestCase):
 
     def test_fix_that_fails_against_stripe_is_not_solved(self):
         self.assertEqual(self.run_with(StandInTools("fail"), provider="stripe"), 1)
-        self.assertEqual(self.case.state()["completed"]["verification"]["status"], "pass")
+        state = self.case.state()
+        self.assertEqual(state["completed"]["verification"]["status"], "pass")
+        self.assertEqual([entry["report"] for entry in state["rejected"]], ["sandbox.json"] * 2)
 
     def test_stripe_outage_is_retried_without_repeating_the_repair(self):
         with self.assertRaisesRegex(Retryable, "Cannot reach Stripe."):
@@ -108,6 +117,52 @@ class SandboxStageTests(unittest.TestCase):
         tools = StandInTools()
         self.assertEqual(self.run_with(tools), 0)
         self.assertEqual([name for name, _ in tools.calls], ["verifier stripe candidate"])
+
+
+class RejectedFixTests(CaseTests):
+    """The verifier's findings go back to the agents, a limited number of times."""
+
+    def test_rejected_fix_is_redone_knowing_why(self):
+        tools = StandInTools(wrong_fixes=1)
+        self.assertEqual(self.run_with(tools, scenario="double-fulfillment"), 0)
+        first_brief, first_task, second_brief, second_task = tools.prompts
+        for text in (first_brief, first_task):
+            self.assertNotIn("rejected", text)
+        for text in (second_brief, second_task):
+            self.assertEqual(text.count("An earlier fix was rejected"), 1)
+            self.assertIn((self.case.path / "attempt-1/patch.diff").read_text(), text)
+            self.assertIn('"check": "app.rejects_invalid_events"', text)
+            self.assertNotIn("double-fulfillment", text)
+        entry, = self.case.state()["rejected"]
+        self.assertIn("app.rejects_invalid_events", entry["failed_checks"])
+        self.assertEqual(self.case.load("attempt-1/patched.json")["status"], "fail")
+        self.assertEqual(self.case.load("patched.json")["status"], "pass")
+
+    def test_agents_do_not_get_endless_tries(self):
+        tools = StandInTools(wrong_fixes=99)
+        self.assertEqual(self.run_with(tools, scenario="double-fulfillment"), 1)
+        self.assertEqual([name for name, _ in tools.calls].count("tirion"), MAX_REPAIRS)
+        self.assertEqual(tools.prompts[-1].count("An earlier fix was rejected"), MAX_REPAIRS - 1)
+        self.assertEqual(self.case.load("patched.json")["status"], "fail")
+
+    def test_crash_while_setting_a_fix_aside_is_recovered(self):
+        real, moved = os.replace, []
+
+        def crash_on_third_move(source, target):
+            if "attempt-1" in str(target):
+                moved.append(target)
+                if len(moved) == 3:
+                    raise KeyboardInterrupt
+            real(source, target)
+
+        with self.assertRaises(KeyboardInterrupt), patch("repair.workflow.os.replace", crash_on_third_move):
+            self.run_with(StandInTools(wrong_fixes=1), scenario="double-fulfillment")
+        self.assertNotIn("rejected", self.case.state())
+        tools = StandInTools()
+        self.assertEqual(self.run_with(tools), 0)
+        self.assertEqual([name for name, _ in tools.calls][:2], ["omega investigator", "tirion"])
+        self.assertTrue((self.case.path / "attempt-1/candidate/order_app.py").is_file())
+        self.assertEqual(len(self.case.state()["rejected"]), 1)
 
 
 class SandboxReportTests(unittest.TestCase):

@@ -1,8 +1,11 @@
 import io
 import json
 import os
+import signal
+import subprocess
 import sys
 import threading
+import time
 import unittest
 from contextlib import redirect_stdout
 from datetime import datetime, timedelta, timezone
@@ -44,25 +47,91 @@ print(json.dumps({{"exit_code": 0, "model_steps": 1}}))
 """
 
 
+CLI = ("import sys; from pathlib import Path; import repair.unattended as run; "
+       "run.HOME = Path(sys.argv[1]); sys.exit(run.main(sys.argv[2:]))")
+
+
+def kill_like_a_closing_app(shell):
+    """Kill the shell's process group and every descendant, which is how the Claude app closes its terminal."""
+    listed = subprocess.run(["ps", "-axo", "pid=,ppid=,pgid="], capture_output=True, text=True).stdout
+    table, doomed = [tuple(map(int, line.split())) for line in listed.splitlines()], [shell]
+    for parent in doomed:
+        doomed += [pid for pid, ppid, _ in table if ppid == parent]
+    doomed += [pid for pid, _, group in table if group == shell and pid not in doomed]
+    for sig in (signal.SIGHUP, signal.SIGKILL):
+        for pid in doomed:
+            try:
+                os.kill(pid, sig)
+            except ProcessLookupError:
+                pass
+
+
 class UnattendedRunTests(unittest.TestCase):
     def setUp(self):
         directory = TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         self.root = Path(directory.name)
 
-    def test_run_survives_a_killed_worker_and_an_outage_with_nobody_helping(self):
+    def install_tools(self):
         tools = self.root / "bin"
         tools.mkdir()
         (tools / "package.json").write_text("{}")
         for name, text in (("omega", "#!/bin/sh\n"), ("node", NODE), ("tirion", TIRION)):
             (tools / name).write_text(text)
             (tools / name).chmod(0o700)
+        return {**os.environ, "PATH": f"{tools}{os.pathsep}{os.environ['PATH']}"}
+
+    def test_run_outlives_its_terminal_and_status_tells_when_it_dies(self):
+        environment, home = self.install_tools(), self.root / "home"
+
+        def cli(*arguments):
+            return subprocess.run([sys.executable, "-c", CLI, str(home), *arguments], cwd=ROOT, env=environment,
+                                  capture_output=True, text=True, timeout=60)
+
+        def wait_for(text):
+            deadline = time.time() + 40
+            while text not in (status := cli("--status").stdout) and time.time() < deadline:
+                time.sleep(0.5)
+            self.assertIn(text, status)
+            return status
+
+        started = self.root / "started"
+        shell = subprocess.Popen(
+            ["/bin/sh", "-c", '"$0" -c "$1" "$2" --rehearsal > "$3" 2>&1; echo "exit $?" >> "$3"; sleep 60',
+             sys.executable, CLI, str(home), str(started)], cwd=ROOT, env=environment, start_new_session=True)
+        deadline = time.time() + 30
+        while time.time() < deadline and not (started.is_file() and "exit" in started.read_text()):
+            time.sleep(0.2)
+        self.assertIn("exit 0", started.read_text())
+        kill_like_a_closing_app(shell.pid)
+        shell.wait()
+        run = (home / "latest").resolve()
+        pid = json.loads((run / "plan.json").read_text())["pid"]
+        time.sleep(2)
+        self.assertIn("# Unattended run: RUNNING", cli("--status").stdout)
+        self.assertEqual(cli("--rehearsal").returncode, 2)
+
+        self.assertEqual(cli("--stop").returncode, 0)
+        self.assertIn("The run was stopped before its planned end.", wait_for("# Unattended run: FAILED"))
+        self.assertEqual(cli("--stop").returncode, 2)
+
+        self.assertEqual(cli("--rehearsal").returncode, 0)
+        run = (home / "latest").resolve()
+        pid = json.loads((run / "plan.json").read_text())["pid"]
+        os.kill(pid, signal.SIGKILL)
+        with Queue.open(run) as queue:
+            worker = next(event["pid"] for event in queue.events() if event["event"] == "worker_started")
+        os.kill(worker, signal.SIGKILL)
+        self.assertIn("The run died before its planned end", wait_for("# Unattended run: STOPPED"))
+
+    def test_run_survives_a_killed_worker_and_an_outage_with_nobody_helping(self):
+        environment = self.install_tools()
         plan = Plan("test", minutes=34, required_minutes=33, outage=(15, 20), kill="01-double-fulfillment",
                     arrivals=((0, "double-fulfillment"), (0, UNAPPROVED), (0, "healthy-app"), (15.2, "crash-on-payment")))
         run = self.root / "run"
         run.mkdir()
         output = io.StringIO()
-        with patch.dict(os.environ, PATH=f"{tools}{os.pathsep}{os.environ['PATH']}"), redirect_stdout(output):
+        with patch.dict(os.environ, environment), redirect_stdout(output):
             passed = Supervisor(plan, run, minute=1, retry_base=1, heartbeat=1, restart_delay=0.5).run(threading.Event())
         report = (run / "report.md").read_text(encoding="utf-8")
         self.assertTrue(passed, report + output.getvalue())
@@ -102,7 +171,8 @@ class RunReportTests(unittest.TestCase):
 
     START = datetime(2026, 1, 1, tzinfo=timezone.utc)
 
-    def judge(self, *, minutes=360, silent=(), extra=(), status="solved", recovered=True, retried=True):
+    def judge(self, *, minutes=360, silent=(), extra=(), status="solved", recovered=True, retried=True,
+              finished=True, running=True):
         def at(minute):
             return (self.START + timedelta(minutes=minute)).isoformat(timespec="milliseconds")
 
@@ -115,7 +185,7 @@ class RunReportTests(unittest.TestCase):
                    (30, None, "planned_fault", {"fault": "omega_outage_ended"}), *extra]
         events += [(11, "one", "recovered", {})] if recovered else []
         events += [(21, "one", "retry_scheduled", {})] if retried else []
-        events.append((minutes, None, "run_finished", {"early": minutes < 360}))
+        events += [(minutes, None, "run_finished", {"early": minutes < 360})] if finished else []
         with TemporaryDirectory() as directory, Queue.open(Path(directory) / "run") as queue:
             queue.enqueue("one")
             queue.claim()
@@ -123,11 +193,27 @@ class RunReportTests(unittest.TestCase):
             with queue.db:
                 queue.db.executemany("INSERT INTO events (at, case_id, event, detail) VALUES (?, ?, ?, ?)", [
                     (at(minute), case, event, json.dumps(detail)) for minute, case, event, detail in events])
-            return run_report(queue, plan)
+                if not finished:  # The queue's own events carry today's date and would come last.
+                    queue.db.execute("DELETE FROM events WHERE at > ?", (at(minutes),))
+                    queue.db.execute("UPDATE events SET seq = -seq WHERE event != 'heartbeat'")
+            return run_report(queue, plan, running=running)
 
     def test_complete_run_passes(self):
         text, passed = self.judge()
         self.assertTrue(passed, text)
+
+    def test_dead_run_is_stopped_and_claims_only_the_time_it_recorded(self):
+        text, passed = self.judge(minutes=256, finished=False, running=False)
+        self.assertFalse(passed)
+        self.assertIn("# Unattended run: STOPPED", text)
+        self.assertIn("| Ran for 4h 15m; at least 6h 00m is required | NOT MET |", text)
+
+    def test_running_report_already_shows_what_cannot_be_met_any_more(self):
+        text, passed = self.judge(finished=False, status="failed")
+        self.assertFalse(passed)
+        self.assertIn("# Unattended run: RUNNING", text)
+        self.assertIn("| Cases that ended as expected: 0 of 1 | NOT MET |", text)
+        self.assertIn("Longest gap", next(line for line in text.splitlines() if "NOT MET" in line))
 
     def test_each_broken_requirement_fails_the_run(self):
         for label, change, message in (

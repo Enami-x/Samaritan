@@ -27,7 +27,7 @@ from .workflow import PROVIDERS, blocked_reason
 
 HOME = ROOT / "evidence/unattended"
 REPORT_FILE = "report.md"
-STOP_GRACE = 960  # Longer than the slowest case: every agent and verifier call has its own timeout.
+STOP_GRACE = 2700  # Longer than the slowest case: every agent and verifier call has its own timeout.
 MAX_RESTART_DELAY = 300
 UNAPPROVED = "missing-approval"
 
@@ -90,7 +90,7 @@ class Supervisor:
         self.restart_at, self.delay, self.started_worker = 0, restart_delay, 0
         self.report_due = 0
         self.details = {
-            "name": plan.name, "provider": provider, "started_at": timestamp(), "minutes": plan.minutes,
+            "name": plan.name, "provider": provider, "pid": os.getpid(), "started_at": timestamp(), "minutes": plan.minutes,
             "required_minutes": plan.required_minutes, "minute_seconds": minute,
             "max_heartbeat_gap_seconds": 5 * heartbeat, "kill": plan.kill, "cases": dict(self.waiting),
         }
@@ -209,6 +209,40 @@ class Supervisor:
             return passed
 
 
+def detach(output):
+    """Go on in a process that no terminal owns. Returns True there, and False in the process that was started.
+
+    `nohup` is not enough: an app that closes its terminal can kill every descendant of the shell, as the Claude
+    app does when it updates itself. So the run gets its own session, and its parent exits.
+    """
+    sys.stdout.flush()
+    sys.stderr.flush()
+    child = os.fork()
+    if child:
+        os.waitpid(child, 0)
+        return False
+    os.setsid()
+    if os.fork():
+        os._exit(0)
+    with open(os.devnull, "rb") as nothing, output.open("ab") as log:
+        os.dup2(nothing.fileno(), 0)
+        os.dup2(log.fileno(), 1)
+        os.dup2(log.fileno(), 2)
+    return True
+
+
+def is_running():
+    """The run holds its lock until it exits, however it dies."""
+    try:
+        with (HOME / ".lock").open("a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_SH | fcntl.LOCK_NB)
+    except BlockingIOError:
+        return True
+    except FileNotFoundError:
+        pass
+    return False
+
+
 def output_of(*command):
     try:
         return subprocess.run(command, capture_output=True, text=True, timeout=10).stdout
@@ -243,6 +277,20 @@ def preflight(plan, *, allow_battery=False):
     return problems, warnings
 
 
+def announce(directory):
+    """Tell the person at the terminal whether the detached run came up."""
+    deadline = time.time() + 15
+    while time.time() < deadline and not (directory / REPORT_FILE).is_file():
+        time.sleep(0.2)
+    if not (directory / REPORT_FILE).is_file():
+        print(f"The run did not come up. See {directory / 'supervisor.log'}", file=sys.stderr)
+        return 2
+    print("Started. It no longer needs this terminal, so you can close it.\n"
+          "Check on it with: python3 -m repair unattended --status\n"
+          f"Evidence: {directory}")
+    return 0
+
+
 def main(argv):
     parser = argparse.ArgumentParser(prog="python3 -m repair unattended", description=__doc__.splitlines()[0])
     parser.add_argument("--rehearsal", action="store_true", help="Run the same faults in 20 minutes, not 6.5 hours.")
@@ -250,14 +298,23 @@ def main(argv):
     parser.add_argument("--provider", choices=PROVIDERS, default="offline",
                         help="Judge repairs with simulated payments or Stripe's sandbox.")
     parser.add_argument("--status", action="store_true", help="Print the report of the latest run and exit.")
+    parser.add_argument("--stop", action="store_true", help="End the current run early; it still writes its report.")
     args = parser.parse_args(argv)
     latest = HOME / "latest"
-    if args.status:
+    if args.status or args.stop:
         if not (latest / "plan.json").is_file():
             print("No unattended run has been started.", file=sys.stderr)
             return 2
+        details, running = json.loads((latest / "plan.json").read_text(encoding="utf-8")), is_running()
+        if args.stop:
+            if not running:
+                print("No unattended run is in progress.", file=sys.stderr)
+                return 2
+            os.kill(details["pid"], signal.SIGTERM)
+            print("Stopping after the current case. --status shows when it has finished.")
+            return 0
         with Queue.open(latest.resolve()) as queue:
-            text, _ = run_report(queue, json.loads((latest / "plan.json").read_text(encoding="utf-8")))
+            text, _ = run_report(queue, details, running=running)
         print(text, end="")
         return 0
     plan = REHEARSAL if args.rehearsal else FULL
@@ -282,13 +339,14 @@ def main(argv):
         directory.mkdir(mode=0o700)
         latest.unlink(missing_ok=True)
         latest.symlink_to(directory.name)
+        if not detach(directory / "supervisor.log"):
+            return announce(directory)
         if shutil.which("caffeinate"):
             subprocess.Popen(["caffeinate", "-i", "-s", "-w", str(os.getpid())])
         stop = Event()
         for sig in (signal.SIGINT, signal.SIGTERM):
             signal.signal(sig, lambda _signum, _frame: stop.set())
         signal.signal(signal.SIGHUP, signal.SIG_IGN)
-        print(f"Started. Check on it with: python3 -m repair unattended --status\nEvidence: {directory}", flush=True)
         try:
             return 0 if Supervisor(plan, directory, provider=args.provider).run(stop) else 1
         except (Blocked, OSError) as exc:
