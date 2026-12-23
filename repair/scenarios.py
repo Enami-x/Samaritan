@@ -7,6 +7,7 @@ agent; the investigator gets only the complaint, the app and the checks that wer
 import shutil
 from dataclasses import dataclass
 from pathlib import Path
+from typing import ClassVar
 
 from verifier.project import LABEL, SPEC, Project
 from verifier.proof import CANDIDATE_FILES, CHECK_NAMES, candidate_sources
@@ -32,8 +33,13 @@ class Scenario:
     webhook: tuple = ()
 
     # What a repair needs to know about the integration. `ProjectCase` answers the same for any other API.
-    api, reference, files, checks, private = "Stripe", API_DOC, CANDIDATE_FILES, CHECK_NAMES, frozenset()
-    label, project = "offline-test-double", None
+    api: ClassVar[str] = "Stripe"
+    reference: ClassVar[Path] = API_DOC
+    files: ClassVar[tuple] = CANDIDATE_FILES
+    checks: ClassVar[tuple] = CHECK_NAMES
+    private: ClassVar[frozenset] = frozenset()
+    label: ClassVar[str] = "offline-test-double"
+    project: ClassVar[None] = None
 
     def context(self):
         return {}

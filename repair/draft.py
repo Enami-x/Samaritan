@@ -83,7 +83,7 @@ def draft(case, folder, complaint):
         _, answer = omega(case, "investigator", prompt=question + problem)
         case.text(f"draft-{attempt}.txt", str(answer))
         try:
-            spec = json.loads(re.sub(r"^\s*```(?:json)?|```\s*$", "", str(answer)))
+            spec = json.loads(re.sub(r"(?:^\s*```(?:json)?)|(?:```\s*$)", "", str(answer)))
             if not isinstance(spec, dict):
                 raise ProofBlocked("The reply was not a JSON object.")
             spec = {**spec, "complaint": complaint, "reference": REFERENCE, "app": APP}
