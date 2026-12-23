@@ -9,7 +9,7 @@ It works with HTTP APIs in two ways:
 - **Any HTTP API**, described in a [project folder](examples/README.md) rather than in code. Repairs are judged against a local stand-in for the API.
 - **Stripe payments**, built in, with ten sample cases. Repairs can also be judged with real payments in Stripe's test mode.
 
-SonarQube and the product UI are not wired up.
+[SonarQube Cloud](https://sonarcloud.io/project/overview?id=Enami-x_Samaritan) checks Samaritan's own code on every pull request. It is not part of the repair loop, and there is no product UI yet.
 
 ## Repair an app that uses any API
 
