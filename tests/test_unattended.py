@@ -79,7 +79,8 @@ class UnattendedRunTests(unittest.TestCase):
         for name, text in (("omega", "#!/bin/sh\n"), ("node", NODE), ("tirion", TIRION)):
             (tools / name).write_text(text)
             (tools / name).chmod(0o700)
-        return {**os.environ, "PATH": f"{tools}{os.pathsep}{os.environ['PATH']}"}
+        # No test may send an email, even on a computer that is set up to send them.
+        return {**os.environ, "SAMARITAN_EMAIL_TO": "", "PATH": f"{tools}{os.pathsep}{os.environ['PATH']}"}
 
     def test_run_outlives_its_terminal_and_status_tells_when_it_dies(self):
         environment, home = self.install_tools(), self.root / "home"
@@ -139,6 +140,8 @@ class UnattendedRunTests(unittest.TestCase):
         self.assertTrue(passed, report + output.getvalue())
         self.assertIn("# Unattended run: PASSED", report)
         self.assertNotIn("supervisor_error", output.getvalue())
+        self.assertIn("digest_written", output.getvalue())
+        self.assertIn(b"Subject: Samaritan run passed", (run / "digest.eml").read_bytes())
         with Queue.open(run) as queue:
             self.assertEqual([(row["status"], row["blocker"]) for row in queue.cases()], [
                 ("solved", None), ("blocked", "approval"), ("blocked", "not_reproduced"), ("solved", None)])

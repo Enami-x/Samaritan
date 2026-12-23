@@ -17,6 +17,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from threading import Event
 
+from .digest import DIGEST_FILE, compose, mail_problem, send, wanted
 from .page import PAGE_FILE, render_page
 from .queue import QUEUE_DB, Queue
 from .report import run_report
@@ -115,7 +116,8 @@ class Supervisor:
 
     def start_worker(self):
         # An executable placed in the faults directory hides the real one, which is how the outage works.
-        env = {**os.environ, "PATH": f"{self.faults}{os.pathsep}{os.environ['PATH']}"}
+        env = {key: value for key, value in os.environ.items() if not key.startswith("SAMARITAN_")}
+        env["PATH"] = f"{self.faults}{os.pathsep}{os.environ['PATH']}"
         with (self.directory / "worker.log").open("ab") as log:
             self.worker = subprocess.Popen(
                 [sys.executable, "-m", "repair", "queue", "--evidence", str(self.directory), "work",
@@ -180,6 +182,19 @@ class Supervisor:
         self.report_due = time.time() + 60
         return passed
 
+    def write_digest(self, queue):
+        """Save the email about the finished run, and send it if an address was given. Never changes the verdict."""
+        event = {"event": "digest_written", "path": str(self.directory / DIGEST_FILE)}
+        try:
+            message = compose(queue, self.details)
+            atomic_write(self.directory / DIGEST_FILE, bytes(message))
+            if wanted():
+                send(message)
+                event["event"] = "digest_sent"
+        except Exception as exc:  # the reason can hold an address, and logs get shared
+            event = {"event": "digest_failed", "reason": exc.__class__.__name__}
+        self.log({"at": timestamp(), **event})
+
     def tick(self, queue, elapsed):
         self.run_outage(queue, elapsed)
         self.add_cases(queue, elapsed)
@@ -220,6 +235,7 @@ class Supervisor:
                 passed = self.write_report(queue)
             self.log({"at": timestamp(), "event": "run_report", "passed": passed,
                       "path": str(self.directory / REPORT_FILE)})
+            self.write_digest(queue)
             return passed
 
 
@@ -305,15 +321,29 @@ def announce(directory):
     return 0
 
 
-def write_page(directory):
+def write_recorded(directory, *, digest=False, deliver=False):
+    """Make the page or the email digest of a run that was recorded earlier, and send the digest if asked to."""
     if not (directory / "plan.json").is_file() or not (directory / QUEUE_DB).is_file():
         print(f"{directory} is not the directory of an unattended run.", file=sys.stderr)
         return 2
+    problem = mail_problem() if deliver else None
+    if problem:
+        print(f"Not sent. {problem}", file=sys.stderr)
+        return 2
     running = directory == (HOME / "latest").resolve() and is_running()
     details = json.loads((directory / "plan.json").read_text(encoding="utf-8"))
+    path = directory / (DIGEST_FILE if digest else PAGE_FILE)
     with Queue.open(directory) as queue:
-        atomic_write(directory / PAGE_FILE, render_page(queue, details, running=running).encode("utf-8"))
-    print(directory / PAGE_FILE)
+        message = compose(queue, details, running=running) if digest else None
+        atomic_write(path, bytes(message) if digest else render_page(queue, details, running=running).encode("utf-8"))
+    print(path)
+    if deliver:
+        try:
+            send(message, waits=(0,))
+        except OSError as exc:
+            print(f"Not sent: {exc.__class__.__name__}.", file=sys.stderr)
+            return 2
+        print("Sent.")
     return 0
 
 
@@ -329,11 +359,16 @@ def main(argv):
     parser.add_argument("--status", action="store_true", help="Print the report of the latest run and exit.")
     parser.add_argument("--page", type=Path, nargs="?", const=HOME / "latest", metavar="RUN",
                         help=f"Write {PAGE_FILE} for a recorded run, by default the latest, and exit.")
+    parser.add_argument("--digest", type=Path, nargs="?", const=HOME / "latest", metavar="RUN",
+                        help=f"Write {DIGEST_FILE}, the email about a recorded run, by default the latest, and exit.")
+    parser.add_argument("--send", action="store_true", help="With --digest: also send it to SAMARITAN_EMAIL_TO.")
     parser.add_argument("--stop", action="store_true", help="End the current run early; it still writes its report.")
     args = parser.parse_args(argv)
     latest = HOME / "latest"
-    if args.page:
-        return write_page(args.page.resolve())
+    if args.send and not args.digest:
+        parser.error("--send goes with --digest.")
+    if args.page or args.digest:
+        return write_recorded((args.digest or args.page).resolve(), digest=bool(args.digest), deliver=args.send)
     if args.status or args.stop:
         if not (latest / "plan.json").is_file():
             print("No unattended run has been started.", file=sys.stderr)
@@ -357,6 +392,9 @@ def main(argv):
     if not problems and args.provider == "stripe":
         print("Checking the Stripe sandbox...", file=sys.stderr, flush=True)
         problem = stripe_problem()
+        problems += [problem] if problem else []
+    if not problems and wanted():
+        problem = mail_problem()
         problems += [problem] if problem else []
     if problems:
         print("Not started. " + " ".join(problems), file=sys.stderr)
