@@ -1,0 +1,11 @@
+{"at": "2026-12-22T18:26:03.919+00:00", "case": "04-double-fulfillment", "pid": 19323, "event": "started", "scenario": "double-fulfillment", "next_stage": "baseline", "completed": []}
+{"at": "2026-12-22T18:26:05.301+00:00", "case": "04-double-fulfillment", "pid": 19323, "event": "checkpoint_preparing", "stage": "baseline"}
+{"at": "2026-12-22T18:26:05.302+00:00", "case": "04-double-fulfillment", "pid": 19323, "event": "checkpoint_saved", "stage": "baseline", "failed_checks": ["app.duplicate"], "evidence_sha256": "d175b5e084ecf2fb27d1dd6e302ea418fdff023841255351c36a828170392c5e"}
+{"at": "2026-12-22T18:26:16.853+00:00", "case": "04-double-fulfillment", "pid": 19323, "event": "checkpoint_preparing", "stage": "investigation"}
+{"at": "2026-12-22T18:26:16.853+00:00", "case": "04-double-fulfillment", "pid": 19323, "event": "checkpoint_saved", "stage": "investigation", "omega_run_id": "run_5250b37e-db55-413f-9ffa-c6e02ff3c6cd"}
+{"at": "2026-12-22T18:26:45.017+00:00", "case": "04-double-fulfillment", "pid": 19323, "event": "checkpoint_preparing", "stage": "patch"}
+{"at": "2026-12-22T18:26:45.018+00:00", "case": "04-double-fulfillment", "pid": 19323, "event": "checkpoint_saved", "stage": "patch", "model_steps": 4, "tool_calls": 6, "candidate_sha256": "1efc618f14f3a5ce10afff64aebc9c0218b30320b36e6bca2ba173d2fda00607"}
+{"at": "2026-12-22T18:26:45.018+00:00", "case": "04-double-fulfillment", "pid": 19323, "event": "verifying_saved_patch", "candidate_sha256": "1efc618f14f3a5ce10afff64aebc9c0218b30320b36e6bca2ba173d2fda00607"}
+{"at": "2026-12-22T18:26:50.594+00:00", "case": "04-double-fulfillment", "pid": 19323, "event": "checkpoint_preparing", "stage": "verification"}
+{"at": "2026-12-22T18:26:50.594+00:00", "case": "04-double-fulfillment", "pid": 19323, "event": "checkpoint_saved", "stage": "verification", "omega_run_id": "run_bb6c241e-6466-4e03-8da7-9492abf2e464", "status": "pass", "candidate_sha256": "1efc618f14f3a5ce10afff64aebc9c0218b30320b36e6bca2ba173d2fda00607"}
+{"at": "2026-12-22T18:26:50.594+00:00", "case": "04-double-fulfillment", "pid": 19323, "event": "verdict", "status": "pass", "baseline_failed": ["app.duplicate"], "patched_report": "patched.json", "patch": "patch.diff"}

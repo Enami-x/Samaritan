@@ -1,0 +1,127 @@
+{
+  "provider": "offline-test-double",
+  "results": [
+    {
+      "fixture": "candidate",
+      "status": "pass",
+      "checks": [
+        {
+          "check": "app.pending_before_delivery",
+          "passed": true,
+          "observed": {
+            "success_order": {
+              "order_count": 2,
+              "order": [
+                "pi_offline_samaritan-candidate-success-859de62147ac4dc7aa89f21a0ed2bae9",
+                1250,
+                "usd",
+                "pending"
+              ],
+              "fulfillment_count": 0,
+              "fulfillment_events": []
+            },
+            "declined_order": {
+              "order_count": 2,
+              "order": [
+                "pi_offline_samaritan-candidate-declined-42f66ba2283146eea41d6d78a409a91f",
+                1250,
+                "usd",
+                "pending"
+              ],
+              "fulfillment_count": 0,
+              "fulfillment_events": []
+            }
+          }
+        },
+        {
+          "check": "app.success",
+          "passed": true,
+          "observed": {
+            "delivered_event": "evt_offline_samaritan-candidate-success-859de62147ac4dc7aa89f21a0ed2bae9",
+            "order_count": 2,
+            "order": [
+              "pi_offline_samaritan-candidate-success-859de62147ac4dc7aa89f21a0ed2bae9",
+              1250,
+              "usd",
+              "paid"
+            ],
+            "fulfillment_count": 1,
+            "fulfillment_events": [
+              "evt_offline_samaritan-candidate-success-859de62147ac4dc7aa89f21a0ed2bae9"
+            ]
+          }
+        },
+        {
+          "check": "app.duplicate",
+          "passed": true,
+          "observed": {
+            "order_count": 2,
+            "order": [
+              "pi_offline_samaritan-candidate-success-859de62147ac4dc7aa89f21a0ed2bae9",
+              1250,
+              "usd",
+              "paid"
+            ],
+            "fulfillment_count": 1,
+            "fulfillment_events": [
+              "evt_offline_samaritan-candidate-success-859de62147ac4dc7aa89f21a0ed2bae9"
+            ]
+          }
+        },
+        {
+          "check": "app.decline",
+          "passed": true,
+          "observed": {
+            "delivered_event": "evt_offline_samaritan-candidate-declined-42f66ba2283146eea41d6d78a409a91f",
+            "order_count": 2,
+            "order": [
+              "pi_offline_samaritan-candidate-declined-42f66ba2283146eea41d6d78a409a91f",
+              1250,
+              "usd",
+              "pending"
+            ],
+            "fulfillment_count": 1,
+            "fulfillment_events": []
+          }
+        },
+        {
+          "check": "provider.success",
+          "passed": true,
+          "observed": {
+            "intent": "pi_offline_samaritan-candidate-success-859de62147ac4dc7aa89f21a0ed2bae9",
+            "status": "succeeded",
+            "livemode": false,
+            "amount_received": 1250,
+            "currency": "usd",
+            "charges": [
+              {
+                "id": "ch_offline_samaritan-candidate-success-859de62147ac4dc7aa89f21a0ed2bae9",
+                "status": "succeeded",
+                "captured": 1250
+              }
+            ]
+          }
+        },
+        {
+          "check": "provider.decline",
+          "passed": true,
+          "observed": {
+            "intent": "pi_offline_samaritan-candidate-declined-42f66ba2283146eea41d6d78a409a91f",
+            "status": "requires_payment_method",
+            "livemode": false,
+            "amount_received": 0,
+            "currency": "usd",
+            "charges": [
+              {
+                "id": "ch_offline_samaritan-candidate-declined-42f66ba2283146eea41d6d78a409a91f",
+                "status": "failed",
+                "captured": 0
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "status": "pass"
+}

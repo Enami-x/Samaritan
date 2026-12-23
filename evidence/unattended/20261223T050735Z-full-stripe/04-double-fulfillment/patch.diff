@@ -1,0 +1,12 @@
+--- a/order_app.py
++++ b/order_app.py
+@@ -30,7 +30,8 @@
+     order_id = intent["metadata"]["order_id"]
+     updated = db.execute(
+         """UPDATE orders SET state = 'paid'
+-           WHERE id = ? AND intent = ? AND amount = ? AND currency = ?""",
++           WHERE id = ? AND intent = ? AND amount = ? AND currency = ?
++             AND state = 'pending'""",
+         (order_id, intent["id"], intent["amount_received"], intent["currency"]),
+     ).rowcount
+     if updated:

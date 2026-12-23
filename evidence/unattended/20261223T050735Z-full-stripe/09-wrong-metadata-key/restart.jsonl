@@ -1,0 +1,13 @@
+{"at": "2026-12-23T07:05:37.578+00:00", "case": "09-wrong-metadata-key", "pid": 31888, "event": "started", "scenario": "wrong-metadata-key", "provider": "stripe", "next_stage": "baseline", "completed": []}
+{"at": "2026-12-23T07:05:45.848+00:00", "case": "09-wrong-metadata-key", "pid": 31888, "event": "checkpoint_preparing", "stage": "baseline"}
+{"at": "2026-12-23T07:05:45.849+00:00", "case": "09-wrong-metadata-key", "pid": 31888, "event": "checkpoint_saved", "stage": "baseline", "failed_checks": ["app.success"], "evidence_sha256": "5a5f42b6d60a3a34feafc8e428231a7ae367bbaa9af68f3ea36da8c3f61ed99b"}
+{"at": "2026-12-23T07:05:56.986+00:00", "case": "09-wrong-metadata-key", "pid": 31888, "event": "checkpoint_preparing", "stage": "investigation"}
+{"at": "2026-12-23T07:05:56.987+00:00", "case": "09-wrong-metadata-key", "pid": 31888, "event": "checkpoint_saved", "stage": "investigation", "omega_run_id": "run_d3d9b389-c652-4660-b785-e8cae0166ced"}
+{"at": "2026-12-23T07:06:25.803+00:00", "case": "09-wrong-metadata-key", "pid": 31888, "event": "checkpoint_preparing", "stage": "patch"}
+{"at": "2026-12-23T07:06:25.804+00:00", "case": "09-wrong-metadata-key", "pid": 31888, "event": "checkpoint_saved", "stage": "patch", "model_steps": 4, "tool_calls": 6, "candidate_sha256": "e917f043ea2446f1ffb424faa3628db20bc2286b8b64ace0efef89c26ea8ce10"}
+{"at": "2026-12-23T07:06:25.804+00:00", "case": "09-wrong-metadata-key", "pid": 31888, "event": "verifying_saved_patch", "candidate_sha256": "e917f043ea2446f1ffb424faa3628db20bc2286b8b64ace0efef89c26ea8ce10"}
+{"at": "2026-12-23T07:06:31.025+00:00", "case": "09-wrong-metadata-key", "pid": 31888, "event": "checkpoint_preparing", "stage": "verification"}
+{"at": "2026-12-23T07:06:31.026+00:00", "case": "09-wrong-metadata-key", "pid": 31888, "event": "checkpoint_saved", "stage": "verification", "omega_run_id": "run_1e70ca84-2c8b-4acc-8561-3f7e1b6612b7", "status": "pass", "candidate_sha256": "e917f043ea2446f1ffb424faa3628db20bc2286b8b64ace0efef89c26ea8ce10"}
+{"at": "2026-12-23T07:06:38.723+00:00", "case": "09-wrong-metadata-key", "pid": 31888, "event": "checkpoint_preparing", "stage": "sandbox"}
+{"at": "2026-12-23T07:06:38.724+00:00", "case": "09-wrong-metadata-key", "pid": 31888, "event": "checkpoint_saved", "stage": "sandbox", "status": "pass", "candidate_sha256": "e917f043ea2446f1ffb424faa3628db20bc2286b8b64ace0efef89c26ea8ce10"}
+{"at": "2026-12-23T07:06:38.724+00:00", "case": "09-wrong-metadata-key", "pid": 31888, "event": "verdict", "status": "pass", "provider": "stripe", "fixes_tried": 1, "baseline_failed": ["app.success"], "patched_report": "patched.json", "patch": "patch.diff"}

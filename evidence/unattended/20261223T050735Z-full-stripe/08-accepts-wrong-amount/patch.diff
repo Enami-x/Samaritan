@@ -1,0 +1,13 @@
+--- a/order_app.py
++++ b/order_app.py
+@@ -31,8 +31,9 @@
+     updated = db.execute(
+         """UPDATE orders SET state = 'paid'
+            WHERE id = ? AND intent = ? AND currency = ?
++           AND amount = ?
+            AND state = 'pending'""",
+-        (order_id, intent["id"], intent["currency"]),
++        (order_id, intent["id"], intent["currency"], intent["amount_received"]),
+     ).rowcount
+     if updated:
+         db.execute("INSERT INTO fulfillments VALUES (?, ?)", (order_id, event["id"]))

@@ -1,0 +1,36 @@
+{
+  "case": "11-double-fulfillment",
+  "completed": {
+    "baseline": {
+      "at": "2026-12-22T21:50:31.950+00:00",
+      "failed_checks": [
+        "app.duplicate"
+      ],
+      "evidence_sha256": "554c90f8c6f33b1b3ce98de0bf5ac85656c3e4b84a83eaa6a63515ae22bcdf84"
+    },
+    "investigation": {
+      "at": "2026-12-22T21:50:42.658+00:00",
+      "omega_run_id": "run_70fefb8d-a658-49d1-913c-cb3f56cb27a0"
+    },
+    "patch": {
+      "at": "2026-12-22T21:51:13.439+00:00",
+      "model_steps": 3,
+      "tool_calls": 5,
+      "candidate_sha256": "8523e3362b805209d44ad058fb654a31f3c658b812f70290699653e6f6929a2c"
+    },
+    "verification": {
+      "at": "2026-12-22T21:51:17.746+00:00",
+      "omega_run_id": "run_a38e6a48-fe3f-4f5c-828b-887c00e4a34f",
+      "status": "pass",
+      "candidate_sha256": "8523e3362b805209d44ad058fb654a31f3c658b812f70290699653e6f6929a2c"
+    },
+    "sandbox": {
+      "at": "2026-12-22T21:51:24.674+00:00",
+      "status": "pass",
+      "candidate_sha256": "8523e3362b805209d44ad058fb654a31f3c658b812f70290699653e6f6929a2c"
+    }
+  },
+  "scenario": "double-fulfillment",
+  "provider": "stripe",
+  "contract_sha256": "73b402aaebbf13c7edb62bd3abe892b58bc45f30a765897c2b4b21732301d6f1"
+}

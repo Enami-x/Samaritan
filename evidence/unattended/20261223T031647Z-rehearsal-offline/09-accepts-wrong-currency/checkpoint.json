@@ -1,0 +1,31 @@
+{
+  "case": "09-accepts-wrong-currency",
+  "completed": {
+    "baseline": {
+      "at": "2026-12-23T03:23:50.319+00:00",
+      "failed_checks": [
+        "app.rejects_invalid_events"
+      ],
+      "evidence_sha256": "71731b03150eff11dd613b1590f46fcf03dceac958cc4dd134609055fc1a859f"
+    },
+    "investigation": {
+      "at": "2026-12-23T03:23:59.458+00:00",
+      "omega_run_id": "run_9ba3e6dc-c9a7-4e0c-81c9-6c8c2270d040"
+    },
+    "patch": {
+      "at": "2026-12-23T03:24:29.085+00:00",
+      "model_steps": 4,
+      "tool_calls": 6,
+      "candidate_sha256": "bcfcafa4cc59c6ac55bbcd63e6618a65696439130a773f975bbc7b0f213dad66"
+    },
+    "verification": {
+      "at": "2026-12-23T03:24:34.363+00:00",
+      "omega_run_id": "run_8e62f164-680d-40c6-97c3-1aaa8a652ff1",
+      "status": "pass",
+      "candidate_sha256": "bcfcafa4cc59c6ac55bbcd63e6618a65696439130a773f975bbc7b0f213dad66"
+    }
+  },
+  "scenario": "accepts-wrong-currency",
+  "provider": "offline",
+  "contract_sha256": "97dac730c09353480233f298ab2e576dfe8c4e4389fa09a3e9deffd9de0f1e7f"
+}

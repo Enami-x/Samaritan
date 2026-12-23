@@ -1,0 +1,4 @@
+{"protocol":"omega-events/v1","type":"run.started","at":"2026-12-23T03:23:44.278Z","run_id":"run_0a6e4db1-dbe5-4540-b407-1bbe063d857f","model":"gpt-5.6-terra"}
+{"protocol":"omega-events/v1","type":"tool.started","at":"2026-12-23T03:23:46.075Z","tool":"samaritan_verify_candidate"}
+{"protocol":"omega-events/v1","type":"tool.completed","at":"2026-12-23T03:23:47.411Z","tool":"samaritan_verify_candidate","status":"pass"}
+{"protocol":"omega-events/v1","type":"run.finished","at":"2026-12-23T03:23:48.966Z","status":"completed","output":"Verifier returned **pass**. All seven checks passed."}

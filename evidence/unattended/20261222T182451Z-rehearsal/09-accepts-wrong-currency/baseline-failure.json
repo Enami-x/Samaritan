@@ -1,0 +1,98 @@
+[
+  {
+    "check": "app.rejects_invalid_events",
+    "passed": false,
+    "observed": {
+      "cases": {
+        "amount_short": "ignored",
+        "amount_excess": "ignored",
+        "currency_mismatch": "accepted",
+        "intent_mismatch": "ignored",
+        "unknown_order": "ignored",
+        "livemode_event": "ignored",
+        "payment_not_succeeded": "ignored"
+      },
+      "state_after": {
+        "amount_short": {
+          "order_count": 1,
+          "order": [
+            "pi_samaritan_invalid_ee149abb13dc41328923656038558061",
+            1250,
+            "usd",
+            "pending"
+          ],
+          "fulfillment_count": 0,
+          "fulfillment_events": []
+        },
+        "amount_excess": {
+          "order_count": 1,
+          "order": [
+            "pi_samaritan_invalid_ee149abb13dc41328923656038558061",
+            1250,
+            "usd",
+            "pending"
+          ],
+          "fulfillment_count": 0,
+          "fulfillment_events": []
+        },
+        "currency_mismatch": {
+          "order_count": 1,
+          "order": [
+            "pi_samaritan_invalid_ee149abb13dc41328923656038558061",
+            1250,
+            "usd",
+            "paid"
+          ],
+          "fulfillment_count": 1,
+          "fulfillment_events": [
+            "evt_samaritan_currency_mismatch"
+          ]
+        },
+        "intent_mismatch": {
+          "order_count": 1,
+          "order": [
+            "pi_samaritan_invalid_ee149abb13dc41328923656038558061",
+            1250,
+            "usd",
+            "pending"
+          ],
+          "fulfillment_count": 0,
+          "fulfillment_events": []
+        },
+        "unknown_order": {
+          "order_count": 1,
+          "order": [
+            "pi_samaritan_invalid_ee149abb13dc41328923656038558061",
+            1250,
+            "usd",
+            "pending"
+          ],
+          "fulfillment_count": 0,
+          "fulfillment_events": []
+        },
+        "livemode_event": {
+          "order_count": 1,
+          "order": [
+            "pi_samaritan_invalid_ee149abb13dc41328923656038558061",
+            1250,
+            "usd",
+            "pending"
+          ],
+          "fulfillment_count": 0,
+          "fulfillment_events": []
+        },
+        "payment_not_succeeded": {
+          "order_count": 1,
+          "order": [
+            "pi_samaritan_invalid_ee149abb13dc41328923656038558061",
+            1250,
+            "usd",
+            "pending"
+          ],
+          "fulfillment_count": 0,
+          "fulfillment_events": []
+        }
+      }
+    }
+  }
+]

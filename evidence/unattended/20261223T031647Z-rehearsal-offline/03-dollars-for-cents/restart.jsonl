@@ -1,0 +1,11 @@
+{"at": "2026-12-23T03:17:23.405+00:00", "case": "03-dollars-for-cents", "pid": 27505, "event": "started", "scenario": "dollars-for-cents", "provider": "offline", "next_stage": "baseline", "completed": []}
+{"at": "2026-12-23T03:17:24.746+00:00", "case": "03-dollars-for-cents", "pid": 27505, "event": "checkpoint_preparing", "stage": "baseline"}
+{"at": "2026-12-23T03:17:24.747+00:00", "case": "03-dollars-for-cents", "pid": 27505, "event": "checkpoint_saved", "stage": "baseline", "failed_checks": ["app.success"], "evidence_sha256": "28f4e3ff6e5a02ff6c6b0a5b179c6f12cb23a1a76f47422f0b4ec82f01c97f4d"}
+{"at": "2026-12-23T03:17:32.410+00:00", "case": "03-dollars-for-cents", "pid": 27505, "event": "checkpoint_preparing", "stage": "investigation"}
+{"at": "2026-12-23T03:17:32.411+00:00", "case": "03-dollars-for-cents", "pid": 27505, "event": "checkpoint_saved", "stage": "investigation", "omega_run_id": "run_8052c366-79b5-4844-a930-040a00f46468"}
+{"at": "2026-12-23T03:17:58.248+00:00", "case": "03-dollars-for-cents", "pid": 27505, "event": "checkpoint_preparing", "stage": "patch"}
+{"at": "2026-12-23T03:17:58.249+00:00", "case": "03-dollars-for-cents", "pid": 27505, "event": "checkpoint_saved", "stage": "patch", "model_steps": 3, "tool_calls": 3, "candidate_sha256": "bcfcafa4cc59c6ac55bbcd63e6618a65696439130a773f975bbc7b0f213dad66"}
+{"at": "2026-12-23T03:17:58.249+00:00", "case": "03-dollars-for-cents", "pid": 27505, "event": "verifying_saved_patch", "candidate_sha256": "bcfcafa4cc59c6ac55bbcd63e6618a65696439130a773f975bbc7b0f213dad66"}
+{"at": "2026-12-23T03:18:03.154+00:00", "case": "03-dollars-for-cents", "pid": 27505, "event": "checkpoint_preparing", "stage": "verification"}
+{"at": "2026-12-23T03:18:03.155+00:00", "case": "03-dollars-for-cents", "pid": 27505, "event": "checkpoint_saved", "stage": "verification", "omega_run_id": "run_d5ce12cf-8fe6-4cfb-8168-29bb468d70f6", "status": "pass", "candidate_sha256": "bcfcafa4cc59c6ac55bbcd63e6618a65696439130a773f975bbc7b0f213dad66"}
+{"at": "2026-12-23T03:18:03.155+00:00", "case": "03-dollars-for-cents", "pid": 27505, "event": "verdict", "status": "pass", "provider": "offline", "fixes_tried": 1, "baseline_failed": ["app.success"], "patched_report": "patched.json", "patch": "patch.diff"}

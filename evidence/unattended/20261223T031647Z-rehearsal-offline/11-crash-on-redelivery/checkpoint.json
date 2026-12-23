@@ -1,0 +1,59 @@
+{
+  "case": "11-crash-on-redelivery",
+  "completed": {
+    "baseline": {
+      "at": "2026-12-23T03:31:03.069+00:00",
+      "failed_checks": [
+        "app.duplicate"
+      ],
+      "evidence_sha256": "34ea2bb07c7a7c2554c362b7d5947361399096a2ee50fdcc25ee961a690d987b"
+    },
+    "investigation": {
+      "at": "2026-12-23T03:32:04.220+00:00",
+      "omega_run_id": "run_01adb899-fd8d-4c2b-9bbe-33cfbd9b3926"
+    },
+    "patch": {
+      "at": "2026-12-23T03:32:32.322+00:00",
+      "model_steps": 3,
+      "tool_calls": 3,
+      "candidate_sha256": "ca1c33cc0b501b49252eb2389c6a04eb71f6ad3c0edff8e8c4172f24f2d371d3"
+    },
+    "verification": {
+      "at": "2026-12-23T03:32:37.225+00:00",
+      "omega_run_id": "run_cc01d0b2-84b7-45e4-b69f-554b975f7075",
+      "status": "pass",
+      "candidate_sha256": "ca1c33cc0b501b49252eb2389c6a04eb71f6ad3c0edff8e8c4172f24f2d371d3"
+    }
+  },
+  "scenario": "crash-on-redelivery",
+  "provider": "offline",
+  "contract_sha256": "3047a4dd9b1db1d05a672733c642230d5000e3fb43e997de9416e0da81455656",
+  "rejected": [
+    {
+      "directory": "attempt-1",
+      "report": "patched.json",
+      "failed_checks": [
+        "app.success",
+        "app.rejects_invalid_events"
+      ],
+      "stages": {
+        "investigation": {
+          "at": "2026-12-23T03:31:15.410+00:00",
+          "omega_run_id": "run_668f453a-fc8e-4e21-831d-7452e387d454"
+        },
+        "patch": {
+          "at": "2026-12-23T03:31:49.526+00:00",
+          "model_steps": 3,
+          "tool_calls": 5,
+          "candidate_sha256": "3cb9f5297a8954234487c8dbf86c9cf5bb921d18931124cd10c2e58b21660e22"
+        },
+        "verification": {
+          "at": "2026-12-23T03:31:55.220+00:00",
+          "omega_run_id": "run_45979bb2-611d-4d3a-9a27-673676922583",
+          "status": "fail",
+          "candidate_sha256": "3cb9f5297a8954234487c8dbf86c9cf5bb921d18931124cd10c2e58b21660e22"
+        }
+      }
+    }
+  ]
+}

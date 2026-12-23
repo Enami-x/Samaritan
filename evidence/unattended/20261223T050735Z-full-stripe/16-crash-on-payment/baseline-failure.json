@@ -1,0 +1,134 @@
+[
+  {
+    "check": "app.success",
+    "passed": false,
+    "observed": {
+      "delivered_event": "evt_3UplZBA2TDEaXV8g1gMqvq1d",
+      "order_count": 2,
+      "order": [
+        "pi_3UplZBA2TDEaXV8g1KQ5zkSV",
+        1250,
+        "usd",
+        "pending"
+      ],
+      "fulfillment_count": 0,
+      "fulfillment_events": [],
+      "app_error": "KeyError: 'amount'"
+    }
+  },
+  {
+    "check": "app.duplicate",
+    "passed": false,
+    "observed": {
+      "order_count": 2,
+      "order": [
+        "pi_3UplZBA2TDEaXV8g1KQ5zkSV",
+        1250,
+        "usd",
+        "pending"
+      ],
+      "fulfillment_count": 0,
+      "fulfillment_events": [],
+      "app_error": "KeyError: 'amount'"
+    }
+  },
+  {
+    "check": "app.rejects_invalid_events",
+    "passed": false,
+    "observed": {
+      "cases": {
+        "amount_short": "crashed",
+        "amount_excess": "crashed",
+        "currency_mismatch": "crashed",
+        "intent_mismatch": "crashed",
+        "unknown_order": "crashed",
+        "livemode_event": "ignored",
+        "payment_not_succeeded": "ignored"
+      },
+      "state_after": {
+        "amount_short": {
+          "order_count": 1,
+          "order": [
+            "pi_samaritan_invalid_17193a6f834c4f3bae68cb09535746f8",
+            1250,
+            "usd",
+            "pending"
+          ],
+          "fulfillment_count": 0,
+          "fulfillment_events": [],
+          "app_error": "KeyError: 'amount'"
+        },
+        "amount_excess": {
+          "order_count": 1,
+          "order": [
+            "pi_samaritan_invalid_17193a6f834c4f3bae68cb09535746f8",
+            1250,
+            "usd",
+            "pending"
+          ],
+          "fulfillment_count": 0,
+          "fulfillment_events": [],
+          "app_error": "KeyError: 'amount'"
+        },
+        "currency_mismatch": {
+          "order_count": 1,
+          "order": [
+            "pi_samaritan_invalid_17193a6f834c4f3bae68cb09535746f8",
+            1250,
+            "usd",
+            "pending"
+          ],
+          "fulfillment_count": 0,
+          "fulfillment_events": [],
+          "app_error": "KeyError: 'amount'"
+        },
+        "intent_mismatch": {
+          "order_count": 1,
+          "order": [
+            "pi_samaritan_invalid_17193a6f834c4f3bae68cb09535746f8",
+            1250,
+            "usd",
+            "pending"
+          ],
+          "fulfillment_count": 0,
+          "fulfillment_events": [],
+          "app_error": "KeyError: 'amount'"
+        },
+        "unknown_order": {
+          "order_count": 1,
+          "order": [
+            "pi_samaritan_invalid_17193a6f834c4f3bae68cb09535746f8",
+            1250,
+            "usd",
+            "pending"
+          ],
+          "fulfillment_count": 0,
+          "fulfillment_events": [],
+          "app_error": "KeyError: 'amount'"
+        },
+        "livemode_event": {
+          "order_count": 1,
+          "order": [
+            "pi_samaritan_invalid_17193a6f834c4f3bae68cb09535746f8",
+            1250,
+            "usd",
+            "pending"
+          ],
+          "fulfillment_count": 0,
+          "fulfillment_events": []
+        },
+        "payment_not_succeeded": {
+          "order_count": 1,
+          "order": [
+            "pi_samaritan_invalid_17193a6f834c4f3bae68cb09535746f8",
+            1250,
+            "usd",
+            "pending"
+          ],
+          "fulfillment_count": 0,
+          "fulfillment_events": []
+        }
+      }
+    }
+  }
+]

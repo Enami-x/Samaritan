@@ -1,0 +1,13 @@
+{"at": "2026-12-22T17:54:47.878+00:00", "case": "smoke2-webhook", "pid": 16644, "event": "started", "next_stage": "baseline", "completed": []}
+{"at": "2026-12-22T17:54:50.425+00:00", "case": "smoke2-webhook", "pid": 16644, "event": "checkpoint_preparing", "stage": "baseline"}
+{"at": "2026-12-22T17:54:50.426+00:00", "case": "smoke2-webhook", "pid": 16644, "event": "checkpoint_saved", "stage": "baseline", "failed_check": "app.success", "evidence_sha256": "28bafd2980cd351ad44008f187146c58777ce486242f27a795b96e414e1253e2"}
+{"at": "2026-12-22T17:54:50.427+00:00", "case": "smoke2-webhook", "pid": 16644, "event": "blocked", "reason": "The installed Omega CLI is not on PATH."}
+{"at": "2026-12-22T18:00:01.567+00:00", "case": "smoke2-webhook", "pid": 17077, "event": "resumed", "next_stage": "investigation", "completed": ["baseline"]}
+{"at": "2026-12-22T18:00:06.792+00:00", "case": "smoke2-webhook", "pid": 17077, "event": "checkpoint_preparing", "stage": "investigation"}
+{"at": "2026-12-22T18:00:06.792+00:00", "case": "smoke2-webhook", "pid": 17077, "event": "checkpoint_saved", "stage": "investigation", "omega_run_id": "run_6e57f740-5640-4ddf-bc97-1e46cd68ad65"}
+{"at": "2026-12-22T18:00:29.222+00:00", "case": "smoke2-webhook", "pid": 17077, "event": "checkpoint_preparing", "stage": "patch"}
+{"at": "2026-12-22T18:00:29.223+00:00", "case": "smoke2-webhook", "pid": 17077, "event": "checkpoint_saved", "stage": "patch", "model_steps": 3, "tool_calls": 5, "candidate_sha256": "7e6db2bef60a1ead02bf4a7036c70eece698d967ba8ad5a4631882fb67bab873"}
+{"at": "2026-12-22T18:00:29.223+00:00", "case": "smoke2-webhook", "pid": 17077, "event": "verifying_saved_patch", "candidate_sha256": "7e6db2bef60a1ead02bf4a7036c70eece698d967ba8ad5a4631882fb67bab873"}
+{"at": "2026-12-22T18:00:35.435+00:00", "case": "smoke2-webhook", "pid": 17077, "event": "checkpoint_preparing", "stage": "verification"}
+{"at": "2026-12-22T18:00:35.435+00:00", "case": "smoke2-webhook", "pid": 17077, "event": "checkpoint_saved", "stage": "verification", "omega_run_id": "run_602a64c3-f9ec-4a0c-8913-5fe345bd7181", "status": "pass", "candidate_sha256": "7e6db2bef60a1ead02bf4a7036c70eece698d967ba8ad5a4631882fb67bab873"}
+{"at": "2026-12-22T18:00:35.436+00:00", "case": "smoke2-webhook", "pid": 17077, "event": "verdict", "status": "pass", "baseline_failed": "app.success", "patched_report": "patched.json", "patch": "patch.diff"}

@@ -1,0 +1,27 @@
+{
+  "case": "smoke2-webhook",
+  "completed": {
+    "baseline": {
+      "at": "2026-12-22T17:54:50.425+00:00",
+      "failed_check": "app.success",
+      "evidence_sha256": "28bafd2980cd351ad44008f187146c58777ce486242f27a795b96e414e1253e2"
+    },
+    "investigation": {
+      "at": "2026-12-22T18:00:06.792+00:00",
+      "omega_run_id": "run_6e57f740-5640-4ddf-bc97-1e46cd68ad65"
+    },
+    "patch": {
+      "at": "2026-12-22T18:00:29.222+00:00",
+      "model_steps": 3,
+      "tool_calls": 5,
+      "candidate_sha256": "7e6db2bef60a1ead02bf4a7036c70eece698d967ba8ad5a4631882fb67bab873"
+    },
+    "verification": {
+      "at": "2026-12-22T18:00:35.435+00:00",
+      "omega_run_id": "run_602a64c3-f9ec-4a0c-8913-5fe345bd7181",
+      "status": "pass",
+      "candidate_sha256": "7e6db2bef60a1ead02bf4a7036c70eece698d967ba8ad5a4631882fb67bab873"
+    }
+  },
+  "contract_sha256": "f0f17f89711bef30974621098bac96b96675c5a4a3789f89375c76b7cb329dc7"
+}

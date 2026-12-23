@@ -1,0 +1,11 @@
+{"at": "2026-12-22T21:51:24.679+00:00", "case": "12-accepts-wrong-currency", "pid": 24572, "event": "started", "scenario": "accepts-wrong-currency", "provider": "stripe", "next_stage": "baseline", "completed": []}
+{"at": "2026-12-22T21:51:31.590+00:00", "case": "12-accepts-wrong-currency", "pid": 24572, "event": "checkpoint_preparing", "stage": "baseline"}
+{"at": "2026-12-22T21:51:31.591+00:00", "case": "12-accepts-wrong-currency", "pid": 24572, "event": "checkpoint_saved", "stage": "baseline", "failed_checks": ["app.rejects_invalid_events"], "evidence_sha256": "50d748365ce9f2796eb1b9ddf92977af595a9caefe731bad69b0c2ef66ec6bf5"}
+{"at": "2026-12-22T21:51:39.148+00:00", "case": "12-accepts-wrong-currency", "pid": 24572, "event": "checkpoint_preparing", "stage": "investigation"}
+{"at": "2026-12-22T21:51:39.148+00:00", "case": "12-accepts-wrong-currency", "pid": 24572, "event": "checkpoint_saved", "stage": "investigation", "omega_run_id": "run_0afb2770-d815-4aa6-adc8-2e39d674505c"}
+{"at": "2026-12-22T21:52:11.196+00:00", "case": "12-accepts-wrong-currency", "pid": 24572, "event": "checkpoint_preparing", "stage": "patch"}
+{"at": "2026-12-22T21:52:11.196+00:00", "case": "12-accepts-wrong-currency", "pid": 24572, "event": "checkpoint_saved", "stage": "patch", "model_steps": 3, "tool_calls": 3, "candidate_sha256": "a03bb5994203b9e52e93fbb7b71ed260cb45de5b72484809190cb9ceae292274"}
+{"at": "2026-12-22T21:52:11.197+00:00", "case": "12-accepts-wrong-currency", "pid": 24572, "event": "verifying_saved_patch", "candidate_sha256": "a03bb5994203b9e52e93fbb7b71ed260cb45de5b72484809190cb9ceae292274"}
+{"at": "2026-12-22T21:52:15.230+00:00", "case": "12-accepts-wrong-currency", "pid": 24572, "event": "checkpoint_preparing", "stage": "verification"}
+{"at": "2026-12-22T21:52:15.230+00:00", "case": "12-accepts-wrong-currency", "pid": 24572, "event": "checkpoint_saved", "stage": "verification", "omega_run_id": "run_39b9a6a3-6e17-463e-ad0a-2dec34a4c9ca", "status": "fail", "candidate_sha256": "a03bb5994203b9e52e93fbb7b71ed260cb45de5b72484809190cb9ceae292274"}
+{"at": "2026-12-22T21:52:15.230+00:00", "case": "12-accepts-wrong-currency", "pid": 24572, "event": "verdict", "status": "fail", "provider": "stripe", "baseline_failed": ["app.rejects_invalid_events"], "patched_report": "patched.json", "patch": "patch.diff"}

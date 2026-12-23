@@ -1,0 +1,11 @@
+{"at": "2026-12-22T17:19:08.323+00:00", "case": "smoke-webhook", "pid": 14488, "event": "started", "next_stage": "baseline", "completed": []}
+{"at": "2026-12-22T17:19:09.174+00:00", "case": "smoke-webhook", "pid": 14488, "event": "checkpoint_preparing", "stage": "baseline"}
+{"at": "2026-12-22T17:19:09.174+00:00", "case": "smoke-webhook", "pid": 14488, "event": "checkpoint_saved", "stage": "baseline", "failed_check": "app.success", "evidence_sha256": "43a64684288ff59d9e6e2ef7a820ba72ec4031f98da6555af80d38435eeb48ed"}
+{"at": "2026-12-22T17:19:13.974+00:00", "case": "smoke-webhook", "pid": 14488, "event": "checkpoint_preparing", "stage": "investigation"}
+{"at": "2026-12-22T17:19:13.975+00:00", "case": "smoke-webhook", "pid": 14488, "event": "checkpoint_saved", "stage": "investigation", "omega_run_id": "run_dc883576-4fe6-4a98-b115-70a3f83cea3e"}
+{"at": "2026-12-22T17:19:37.763+00:00", "case": "smoke-webhook", "pid": 14488, "event": "checkpoint_preparing", "stage": "patch"}
+{"at": "2026-12-22T17:19:37.764+00:00", "case": "smoke-webhook", "pid": 14488, "event": "checkpoint_saved", "stage": "patch", "model_steps": 3, "tool_calls": 5, "candidate_sha256": "4dd9d7252076a1d993cc9d92bc0e9b1e2f0a627207c197ef9cb2b99d0051ba2d"}
+{"at": "2026-12-22T17:19:37.764+00:00", "case": "smoke-webhook", "pid": 14488, "event": "verifying_saved_patch", "candidate_sha256": "4dd9d7252076a1d993cc9d92bc0e9b1e2f0a627207c197ef9cb2b99d0051ba2d"}
+{"at": "2026-12-22T17:19:42.702+00:00", "case": "smoke-webhook", "pid": 14488, "event": "checkpoint_preparing", "stage": "verification"}
+{"at": "2026-12-22T17:19:42.703+00:00", "case": "smoke-webhook", "pid": 14488, "event": "checkpoint_saved", "stage": "verification", "omega_run_id": "run_4409d903-bdb7-4961-a1d6-6c7bcb450176", "status": "pass", "candidate_sha256": "4dd9d7252076a1d993cc9d92bc0e9b1e2f0a627207c197ef9cb2b99d0051ba2d"}
+{"at": "2026-12-22T17:19:42.703+00:00", "case": "smoke-webhook", "pid": 14488, "event": "verdict", "status": "pass", "baseline_failed": "app.success", "patched_report": "patched.json", "patch": "patch.diff"}

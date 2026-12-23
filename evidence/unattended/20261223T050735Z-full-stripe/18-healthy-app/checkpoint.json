@@ -1,0 +1,7 @@
+{
+  "case": "18-healthy-app",
+  "completed": {},
+  "scenario": "healthy-app",
+  "provider": "stripe",
+  "contract_sha256": "ffd11971791abe43db121e531c1c05ab23a0c2476b0d60dcbcf48cbfdf10791b"
+}

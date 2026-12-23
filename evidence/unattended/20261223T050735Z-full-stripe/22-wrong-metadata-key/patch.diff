@@ -1,0 +1,11 @@
+--- a/order_app.py
++++ b/order_app.py
+@@ -27,7 +27,7 @@
+     intent = event["data"]["object"]
+     if event["livemode"] is not False or intent["status"] != "succeeded":
+         return
+-    order_id = intent["metadata"].get("orderId")
++    order_id = intent["metadata"].get("order_id")
+     updated = db.execute(
+         """UPDATE orders SET state = 'paid'
+            WHERE id = ? AND intent = ? AND amount = ? AND currency = ?

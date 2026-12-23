@@ -1,0 +1,221 @@
+{
+  "provider": "stripe-sandbox",
+  "results": [
+    {
+      "fixture": "candidate",
+      "status": "pass",
+      "checks": [
+        {
+          "check": "app.pending_before_delivery",
+          "passed": true,
+          "observed": {
+            "success_order": {
+              "order_count": 2,
+              "order": [
+                "pi_3UpcWqA2TDEaXV8g0HhXgZyH",
+                1250,
+                "usd",
+                "pending"
+              ],
+              "fulfillment_count": 0,
+              "fulfillment_events": []
+            },
+            "declined_order": {
+              "order_count": 2,
+              "order": [
+                "pi_3UpcWsA2TDEaXV8g1aBA7MM9",
+                1250,
+                "usd",
+                "pending"
+              ],
+              "fulfillment_count": 0,
+              "fulfillment_events": []
+            }
+          }
+        },
+        {
+          "check": "app.success",
+          "passed": true,
+          "observed": {
+            "delivered_event": "evt_3UpcWqA2TDEaXV8g0CVIes3R",
+            "order_count": 2,
+            "order": [
+              "pi_3UpcWqA2TDEaXV8g0HhXgZyH",
+              1250,
+              "usd",
+              "paid"
+            ],
+            "fulfillment_count": 1,
+            "fulfillment_events": [
+              "evt_3UpcWqA2TDEaXV8g0CVIes3R"
+            ]
+          }
+        },
+        {
+          "check": "app.duplicate",
+          "passed": true,
+          "observed": {
+            "order_count": 2,
+            "order": [
+              "pi_3UpcWqA2TDEaXV8g0HhXgZyH",
+              1250,
+              "usd",
+              "paid"
+            ],
+            "fulfillment_count": 1,
+            "fulfillment_events": [
+              "evt_3UpcWqA2TDEaXV8g0CVIes3R"
+            ]
+          }
+        },
+        {
+          "check": "app.decline",
+          "passed": true,
+          "observed": {
+            "delivered_event": "evt_3UpcWsA2TDEaXV8g1E9oQ5kE",
+            "order_count": 2,
+            "order": [
+              "pi_3UpcWsA2TDEaXV8g1aBA7MM9",
+              1250,
+              "usd",
+              "pending"
+            ],
+            "fulfillment_count": 1,
+            "fulfillment_events": []
+          }
+        },
+        {
+          "check": "app.rejects_invalid_events",
+          "passed": true,
+          "observed": {
+            "cases": {
+              "amount_short": "ignored",
+              "amount_excess": "ignored",
+              "currency_mismatch": "ignored",
+              "intent_mismatch": "ignored",
+              "unknown_order": "ignored",
+              "livemode_event": "ignored",
+              "payment_not_succeeded": "ignored"
+            },
+            "state_after": {
+              "amount_short": {
+                "order_count": 1,
+                "order": [
+                  "pi_samaritan_invalid_f19b5c6df9e34ad6b997a961d2b6d536",
+                  1250,
+                  "usd",
+                  "pending"
+                ],
+                "fulfillment_count": 0,
+                "fulfillment_events": []
+              },
+              "amount_excess": {
+                "order_count": 1,
+                "order": [
+                  "pi_samaritan_invalid_f19b5c6df9e34ad6b997a961d2b6d536",
+                  1250,
+                  "usd",
+                  "pending"
+                ],
+                "fulfillment_count": 0,
+                "fulfillment_events": []
+              },
+              "currency_mismatch": {
+                "order_count": 1,
+                "order": [
+                  "pi_samaritan_invalid_f19b5c6df9e34ad6b997a961d2b6d536",
+                  1250,
+                  "usd",
+                  "pending"
+                ],
+                "fulfillment_count": 0,
+                "fulfillment_events": []
+              },
+              "intent_mismatch": {
+                "order_count": 1,
+                "order": [
+                  "pi_samaritan_invalid_f19b5c6df9e34ad6b997a961d2b6d536",
+                  1250,
+                  "usd",
+                  "pending"
+                ],
+                "fulfillment_count": 0,
+                "fulfillment_events": []
+              },
+              "unknown_order": {
+                "order_count": 1,
+                "order": [
+                  "pi_samaritan_invalid_f19b5c6df9e34ad6b997a961d2b6d536",
+                  1250,
+                  "usd",
+                  "pending"
+                ],
+                "fulfillment_count": 0,
+                "fulfillment_events": []
+              },
+              "livemode_event": {
+                "order_count": 1,
+                "order": [
+                  "pi_samaritan_invalid_f19b5c6df9e34ad6b997a961d2b6d536",
+                  1250,
+                  "usd",
+                  "pending"
+                ],
+                "fulfillment_count": 0,
+                "fulfillment_events": []
+              },
+              "payment_not_succeeded": {
+                "order_count": 1,
+                "order": [
+                  "pi_samaritan_invalid_f19b5c6df9e34ad6b997a961d2b6d536",
+                  1250,
+                  "usd",
+                  "pending"
+                ],
+                "fulfillment_count": 0,
+                "fulfillment_events": []
+              }
+            }
+          }
+        },
+        {
+          "check": "provider.success",
+          "passed": true,
+          "observed": {
+            "intent": "pi_3UpcWqA2TDEaXV8g0HhXgZyH",
+            "status": "succeeded",
+            "livemode": false,
+            "amount_received": 1250,
+            "currency": "usd",
+            "charges": [
+              {
+                "id": "ch_3UpcWqA2TDEaXV8g0BkGdrPq",
+                "status": "succeeded",
+                "captured": 1250
+              }
+            ]
+          }
+        },
+        {
+          "check": "provider.decline",
+          "passed": true,
+          "observed": {
+            "intent": "pi_3UpcWsA2TDEaXV8g1aBA7MM9",
+            "status": "requires_payment_method",
+            "livemode": false,
+            "amount_received": 0,
+            "currency": "usd",
+            "charges": [
+              {
+                "id": "ch_3UpcWsA2TDEaXV8g1tDzSVEa",
+                "status": "failed",
+                "captured": 0
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "status": "pass"
+}

@@ -1,0 +1,11 @@
+{"at": "2026-12-23T03:16:47.335+00:00", "case": "01-wrong-event-name", "pid": 27505, "event": "started", "scenario": "wrong-event-name", "provider": "offline", "next_stage": "baseline", "completed": []}
+{"at": "2026-12-23T03:16:48.750+00:00", "case": "01-wrong-event-name", "pid": 27505, "event": "checkpoint_preparing", "stage": "baseline"}
+{"at": "2026-12-23T03:16:48.751+00:00", "case": "01-wrong-event-name", "pid": 27505, "event": "checkpoint_saved", "stage": "baseline", "failed_checks": ["app.success"], "evidence_sha256": "8b6e8e5da528749aaee7d36b8d7fd40e9d81d66b2a34670db3e0a16c631c9a0a"}
+{"at": "2026-12-23T03:16:54.457+00:00", "case": "01-wrong-event-name", "pid": 27505, "event": "checkpoint_preparing", "stage": "investigation"}
+{"at": "2026-12-23T03:16:54.458+00:00", "case": "01-wrong-event-name", "pid": 27505, "event": "checkpoint_saved", "stage": "investigation", "omega_run_id": "run_5d445a82-ec15-43b6-a2ae-28df1902b473"}
+{"at": "2026-12-23T03:17:18.601+00:00", "case": "01-wrong-event-name", "pid": 27505, "event": "checkpoint_preparing", "stage": "patch"}
+{"at": "2026-12-23T03:17:18.601+00:00", "case": "01-wrong-event-name", "pid": 27505, "event": "checkpoint_saved", "stage": "patch", "model_steps": 3, "tool_calls": 5, "candidate_sha256": "bcfcafa4cc59c6ac55bbcd63e6618a65696439130a773f975bbc7b0f213dad66"}
+{"at": "2026-12-23T03:17:18.602+00:00", "case": "01-wrong-event-name", "pid": 27505, "event": "verifying_saved_patch", "candidate_sha256": "bcfcafa4cc59c6ac55bbcd63e6618a65696439130a773f975bbc7b0f213dad66"}
+{"at": "2026-12-23T03:17:23.400+00:00", "case": "01-wrong-event-name", "pid": 27505, "event": "checkpoint_preparing", "stage": "verification"}
+{"at": "2026-12-23T03:17:23.401+00:00", "case": "01-wrong-event-name", "pid": 27505, "event": "checkpoint_saved", "stage": "verification", "omega_run_id": "run_86b7d619-0755-40df-9dab-a36eab567586", "status": "pass", "candidate_sha256": "bcfcafa4cc59c6ac55bbcd63e6618a65696439130a773f975bbc7b0f213dad66"}
+{"at": "2026-12-23T03:17:23.401+00:00", "case": "01-wrong-event-name", "pid": 27505, "event": "verdict", "status": "pass", "provider": "offline", "fixes_tried": 1, "baseline_failed": ["app.success"], "patched_report": "patched.json", "patch": "patch.diff"}

@@ -1,0 +1,11 @@
+--- a/webhook.py
++++ b/webhook.py
+@@ -1,6 +1,6 @@
+-"""Order webhook subscription with an incorrect Stripe event name."""
++"""Dispatch successful Stripe PaymentIntent events to fulfillment."""
+ 
+ 
+ def on_event(event, fulfill):
+-    if event["type"] == "payment_intent.success":
++    if event["type"] == "payment_intent.succeeded":
+         fulfill(event)

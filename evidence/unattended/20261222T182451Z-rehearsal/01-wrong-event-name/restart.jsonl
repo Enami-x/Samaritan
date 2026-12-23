@@ -1,0 +1,11 @@
+{"at": "2026-12-22T18:24:51.397+00:00", "case": "01-wrong-event-name", "pid": 19323, "event": "started", "scenario": "wrong-event-name", "next_stage": "baseline", "completed": []}
+{"at": "2026-12-22T18:24:52.754+00:00", "case": "01-wrong-event-name", "pid": 19323, "event": "checkpoint_preparing", "stage": "baseline"}
+{"at": "2026-12-22T18:24:52.754+00:00", "case": "01-wrong-event-name", "pid": 19323, "event": "checkpoint_saved", "stage": "baseline", "failed_checks": ["app.success"], "evidence_sha256": "7ab9cd9c12f73e14e05b3e043a272de8cd43af7189fa0e6b7593c049e2dca3ef"}
+{"at": "2026-12-22T18:24:58.354+00:00", "case": "01-wrong-event-name", "pid": 19323, "event": "checkpoint_preparing", "stage": "investigation"}
+{"at": "2026-12-22T18:24:58.355+00:00", "case": "01-wrong-event-name", "pid": 19323, "event": "checkpoint_saved", "stage": "investigation", "omega_run_id": "run_137730f0-2950-4e3f-a5fe-bd5bf80ec998"}
+{"at": "2026-12-22T18:25:19.189+00:00", "case": "01-wrong-event-name", "pid": 19323, "event": "checkpoint_preparing", "stage": "patch"}
+{"at": "2026-12-22T18:25:19.190+00:00", "case": "01-wrong-event-name", "pid": 19323, "event": "checkpoint_saved", "stage": "patch", "model_steps": 3, "tool_calls": 3, "candidate_sha256": "bcfcafa4cc59c6ac55bbcd63e6618a65696439130a773f975bbc7b0f213dad66"}
+{"at": "2026-12-22T18:25:19.190+00:00", "case": "01-wrong-event-name", "pid": 19323, "event": "verifying_saved_patch", "candidate_sha256": "bcfcafa4cc59c6ac55bbcd63e6618a65696439130a773f975bbc7b0f213dad66"}
+{"at": "2026-12-22T18:25:24.943+00:00", "case": "01-wrong-event-name", "pid": 19323, "event": "checkpoint_preparing", "stage": "verification"}
+{"at": "2026-12-22T18:25:24.943+00:00", "case": "01-wrong-event-name", "pid": 19323, "event": "checkpoint_saved", "stage": "verification", "omega_run_id": "run_900ee287-1513-4b6c-8c1a-92d9f9f646ef", "status": "pass", "candidate_sha256": "bcfcafa4cc59c6ac55bbcd63e6618a65696439130a773f975bbc7b0f213dad66"}
+{"at": "2026-12-22T18:25:24.944+00:00", "case": "01-wrong-event-name", "pid": 19323, "event": "verdict", "status": "pass", "baseline_failed": ["app.success"], "patched_report": "patched.json", "patch": "patch.diff"}

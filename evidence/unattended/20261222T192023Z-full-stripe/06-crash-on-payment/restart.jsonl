@@ -1,0 +1,13 @@
+{"at": "2026-12-22T20:07:25.621+00:00", "case": "06-crash-on-payment", "pid": 22773, "event": "started", "scenario": "crash-on-payment", "provider": "stripe", "next_stage": "baseline", "completed": []}
+{"at": "2026-12-22T20:07:32.851+00:00", "case": "06-crash-on-payment", "pid": 22773, "event": "checkpoint_preparing", "stage": "baseline"}
+{"at": "2026-12-22T20:07:32.852+00:00", "case": "06-crash-on-payment", "pid": 22773, "event": "checkpoint_saved", "stage": "baseline", "failed_checks": ["app.success", "app.duplicate", "app.rejects_invalid_events"], "evidence_sha256": "60bea8c8ad476999cc9cd406a843424c41e9ac642a725a0a7ace4f50bcde492c"}
+{"at": "2026-12-22T20:07:50.709+00:00", "case": "06-crash-on-payment", "pid": 22773, "event": "checkpoint_preparing", "stage": "investigation"}
+{"at": "2026-12-22T20:07:50.710+00:00", "case": "06-crash-on-payment", "pid": 22773, "event": "checkpoint_saved", "stage": "investigation", "omega_run_id": "run_c35b4675-4749-4364-a4dd-f4a80a70b0fd"}
+{"at": "2026-12-22T20:08:25.983+00:00", "case": "06-crash-on-payment", "pid": 22773, "event": "checkpoint_preparing", "stage": "patch"}
+{"at": "2026-12-22T20:08:25.983+00:00", "case": "06-crash-on-payment", "pid": 22773, "event": "checkpoint_saved", "stage": "patch", "model_steps": 3, "tool_calls": 5, "candidate_sha256": "012c7f6b7aee3b4ecf2007aaadcd5a1a696ffaf430286905da42674861fd4356"}
+{"at": "2026-12-22T20:08:25.984+00:00", "case": "06-crash-on-payment", "pid": 22773, "event": "verifying_saved_patch", "candidate_sha256": "012c7f6b7aee3b4ecf2007aaadcd5a1a696ffaf430286905da42674861fd4356"}
+{"at": "2026-12-22T20:08:31.216+00:00", "case": "06-crash-on-payment", "pid": 22773, "event": "checkpoint_preparing", "stage": "verification"}
+{"at": "2026-12-22T20:08:31.216+00:00", "case": "06-crash-on-payment", "pid": 22773, "event": "checkpoint_saved", "stage": "verification", "omega_run_id": "run_fd0cb655-ac78-4976-b81e-2b6ec0d50792", "status": "pass", "candidate_sha256": "012c7f6b7aee3b4ecf2007aaadcd5a1a696ffaf430286905da42674861fd4356"}
+{"at": "2026-12-22T20:08:37.920+00:00", "case": "06-crash-on-payment", "pid": 22773, "event": "checkpoint_preparing", "stage": "sandbox"}
+{"at": "2026-12-22T20:08:37.920+00:00", "case": "06-crash-on-payment", "pid": 22773, "event": "checkpoint_saved", "stage": "sandbox", "status": "pass", "candidate_sha256": "012c7f6b7aee3b4ecf2007aaadcd5a1a696ffaf430286905da42674861fd4356"}
+{"at": "2026-12-22T20:08:37.920+00:00", "case": "06-crash-on-payment", "pid": 22773, "event": "verdict", "status": "pass", "provider": "stripe", "baseline_failed": ["app.success", "app.duplicate", "app.rejects_invalid_events"], "patched_report": "patched.json", "patch": "patch.diff"}

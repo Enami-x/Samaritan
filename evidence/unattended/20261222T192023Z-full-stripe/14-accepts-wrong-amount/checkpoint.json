@@ -1,0 +1,36 @@
+{
+  "case": "14-accepts-wrong-amount",
+  "completed": {
+    "baseline": {
+      "at": "2026-12-22T22:55:32.390+00:00",
+      "failed_checks": [
+        "app.rejects_invalid_events"
+      ],
+      "evidence_sha256": "2661b9a31436d19ab267121829499fb453369754cbf203658fbf66f826e0e7c4"
+    },
+    "investigation": {
+      "at": "2026-12-22T22:55:44.170+00:00",
+      "omega_run_id": "run_a768c167-ab01-4fe1-b03e-c2971e7d0948"
+    },
+    "patch": {
+      "at": "2026-12-22T22:56:14.361+00:00",
+      "model_steps": 3,
+      "tool_calls": 5,
+      "candidate_sha256": "72528ac1f3fd6501aa7b2c1f97387267eaf281fc0af83786330fb93f3f9a4eaf"
+    },
+    "verification": {
+      "at": "2026-12-22T22:56:20.318+00:00",
+      "omega_run_id": "run_35042f2c-a970-433a-9aca-08277455fe1f",
+      "status": "pass",
+      "candidate_sha256": "72528ac1f3fd6501aa7b2c1f97387267eaf281fc0af83786330fb93f3f9a4eaf"
+    },
+    "sandbox": {
+      "at": "2026-12-22T22:56:27.382+00:00",
+      "status": "pass",
+      "candidate_sha256": "72528ac1f3fd6501aa7b2c1f97387267eaf281fc0af83786330fb93f3f9a4eaf"
+    }
+  },
+  "scenario": "accepts-wrong-amount",
+  "provider": "stripe",
+  "contract_sha256": "c41b72b5dee79b5b73fd6a58e7343423d03635cccde4ca1248fc62efa6db29f4"
+}

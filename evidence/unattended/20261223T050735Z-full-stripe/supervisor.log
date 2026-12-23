@@ -1,0 +1,29 @@
+{"at": "2026-12-23T05:07:35.541+00:00", "case": null, "event": "run_started", "plan": "full"}
+{"at": "2026-12-23T05:07:35.545+00:00", "case": "01-wrong-event-name", "event": "enqueued", "scenario": "wrong-event-name", "requires_approval": false}
+{"at": "2026-12-23T05:07:35.546+00:00", "case": "02-missing-approval", "event": "enqueued", "scenario": "wrong-event-name", "requires_approval": true}
+{"at": "2026-12-23T05:07:35.547+00:00", "case": "03-dollars-for-cents", "event": "enqueued", "scenario": "dollars-for-cents", "requires_approval": false}
+{"at": "2026-12-23T05:07:35.547+00:00", "case": "04-double-fulfillment", "event": "enqueued", "scenario": "double-fulfillment", "requires_approval": false}
+{"at": "2026-12-23T05:27:36.204+00:00", "case": "05-fulfills-declined", "event": "enqueued", "scenario": "fulfills-declined", "requires_approval": false}
+{"at": "2026-12-23T05:54:35.539+00:00", "case": "06-crash-on-payment", "event": "enqueued", "scenario": "crash-on-payment", "requires_approval": false}
+{"at": "2026-12-23T06:17:36.223+00:00", "case": "07-healthy-app", "event": "enqueued", "scenario": "healthy-app", "requires_approval": false}
+{"at": "2026-12-23T06:42:35.599+00:00", "case": "08-accepts-wrong-amount", "event": "enqueued", "scenario": "accepts-wrong-amount", "requires_approval": false}
+{"at": "2026-12-23T07:05:35.800+00:00", "case": "09-wrong-metadata-key", "event": "enqueued", "scenario": "wrong-metadata-key", "requires_approval": false}
+{"at": "2026-12-23T07:27:35.770+00:00", "case": "10-crash-on-redelivery", "event": "enqueued", "scenario": "crash-on-redelivery", "requires_approval": false}
+{"at": "2026-12-23T07:37:36.224+00:00", "case": "11-double-fulfillment", "event": "enqueued", "scenario": "double-fulfillment", "requires_approval": false}
+{"at": "2026-12-23T07:37:36.226+00:00", "case": "12-accepts-wrong-currency", "event": "enqueued", "scenario": "accepts-wrong-currency", "requires_approval": false}
+{"at": "2026-12-23T07:38:09.303+00:00", "case": null, "event": "planned_fault", "fault": "worker_killed", "target": "11-double-fulfillment", "pid": 31888}
+{"at": "2026-12-23T07:38:14.315+00:00", "case": null, "event": "worker_restarted", "exit_code": -9, "pid": 33855}
+{"at": "2026-12-23T08:12:35.957+00:00", "case": "13-dollars-for-cents", "event": "enqueued", "scenario": "dollars-for-cents", "requires_approval": false}
+{"at": "2026-12-23T08:42:36.124+00:00", "case": "14-accepts-wrong-amount", "event": "enqueued", "scenario": "accepts-wrong-amount", "requires_approval": false}
+{"at": "2026-12-23T09:07:35.662+00:00", "case": null, "event": "planned_fault", "fault": "omega_outage_started"}
+{"at": "2026-12-23T09:08:35.752+00:00", "case": "15-fulfills-declined", "event": "enqueued", "scenario": "fulfills-declined", "requires_approval": false}
+{"at": "2026-12-23T09:10:35.940+00:00", "case": "16-crash-on-payment", "event": "enqueued", "scenario": "crash-on-payment", "requires_approval": false}
+{"at": "2026-12-23T09:17:35.690+00:00", "case": null, "event": "planned_fault", "fault": "omega_outage_ended"}
+{"at": "2026-12-23T10:37:36.232+00:00", "case": "17-wrong-event-name", "event": "enqueued", "scenario": "wrong-event-name", "requires_approval": false}
+{"at": "2026-12-23T10:37:36.234+00:00", "case": "18-healthy-app", "event": "enqueued", "scenario": "healthy-app", "requires_approval": false}
+{"at": "2026-12-23T10:37:36.234+00:00", "case": "19-double-fulfillment", "event": "enqueued", "scenario": "double-fulfillment", "requires_approval": false}
+{"at": "2026-12-23T10:37:36.235+00:00", "case": "20-accepts-wrong-currency", "event": "enqueued", "scenario": "accepts-wrong-currency", "requires_approval": false}
+{"at": "2026-12-23T11:02:36.264+00:00", "case": "21-crash-on-redelivery", "event": "enqueued", "scenario": "crash-on-redelivery", "requires_approval": false}
+{"at": "2026-12-23T11:17:35.907+00:00", "case": "22-wrong-metadata-key", "event": "enqueued", "scenario": "wrong-metadata-key", "requires_approval": false}
+{"at": "2026-12-23T11:37:36.085+00:00", "case": null, "event": "run_finished", "early": false}
+{"at": "2026-12-23T11:37:36.102+00:00", "event": "run_report", "passed": true, "path": "/Users/abhi/Else/samaritan/evidence/unattended/20261223T050735Z-full-stripe/report.md"}

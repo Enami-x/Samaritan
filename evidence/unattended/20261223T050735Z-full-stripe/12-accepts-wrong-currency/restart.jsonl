@@ -1,0 +1,13 @@
+{"at": "2026-12-23T07:38:56.945+00:00", "case": "12-accepts-wrong-currency", "pid": 33855, "event": "started", "scenario": "accepts-wrong-currency", "provider": "stripe", "next_stage": "baseline", "completed": []}
+{"at": "2026-12-23T07:39:03.943+00:00", "case": "12-accepts-wrong-currency", "pid": 33855, "event": "checkpoint_preparing", "stage": "baseline"}
+{"at": "2026-12-23T07:39:03.944+00:00", "case": "12-accepts-wrong-currency", "pid": 33855, "event": "checkpoint_saved", "stage": "baseline", "failed_checks": ["app.rejects_invalid_events"], "evidence_sha256": "8c2a9bde58d18396414b01db6cbbf2488608fac4742bde4ca4f4bbdb37e06c1e"}
+{"at": "2026-12-23T07:39:12.048+00:00", "case": "12-accepts-wrong-currency", "pid": 33855, "event": "checkpoint_preparing", "stage": "investigation"}
+{"at": "2026-12-23T07:39:12.049+00:00", "case": "12-accepts-wrong-currency", "pid": 33855, "event": "checkpoint_saved", "stage": "investigation", "omega_run_id": "run_666f3ac4-fc5d-4a36-afbb-c6ae171f682d"}
+{"at": "2026-12-23T07:39:41.567+00:00", "case": "12-accepts-wrong-currency", "pid": 33855, "event": "checkpoint_preparing", "stage": "patch"}
+{"at": "2026-12-23T07:39:41.567+00:00", "case": "12-accepts-wrong-currency", "pid": 33855, "event": "checkpoint_saved", "stage": "patch", "model_steps": 4, "tool_calls": 4, "candidate_sha256": "dfa422063ff5c826032a9a5e95bfcd1f4b3d753374d3e75bde75fa12922ad6dc"}
+{"at": "2026-12-23T07:39:41.567+00:00", "case": "12-accepts-wrong-currency", "pid": 33855, "event": "verifying_saved_patch", "candidate_sha256": "dfa422063ff5c826032a9a5e95bfcd1f4b3d753374d3e75bde75fa12922ad6dc"}
+{"at": "2026-12-23T07:39:46.725+00:00", "case": "12-accepts-wrong-currency", "pid": 33855, "event": "checkpoint_preparing", "stage": "verification"}
+{"at": "2026-12-23T07:39:46.725+00:00", "case": "12-accepts-wrong-currency", "pid": 33855, "event": "checkpoint_saved", "stage": "verification", "omega_run_id": "run_5c4e113b-0931-4e24-88d2-237158e247e0", "status": "pass", "candidate_sha256": "dfa422063ff5c826032a9a5e95bfcd1f4b3d753374d3e75bde75fa12922ad6dc"}
+{"at": "2026-12-23T07:39:53.630+00:00", "case": "12-accepts-wrong-currency", "pid": 33855, "event": "checkpoint_preparing", "stage": "sandbox"}
+{"at": "2026-12-23T07:39:53.631+00:00", "case": "12-accepts-wrong-currency", "pid": 33855, "event": "checkpoint_saved", "stage": "sandbox", "status": "pass", "candidate_sha256": "dfa422063ff5c826032a9a5e95bfcd1f4b3d753374d3e75bde75fa12922ad6dc"}
+{"at": "2026-12-23T07:39:53.631+00:00", "case": "12-accepts-wrong-currency", "pid": 33855, "event": "verdict", "status": "pass", "provider": "stripe", "fixes_tried": 1, "baseline_failed": ["app.rejects_invalid_events"], "patched_report": "patched.json", "patch": "patch.diff"}

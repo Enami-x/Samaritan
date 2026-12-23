@@ -1,0 +1,14 @@
+{"at": "2026-12-22T17:05:05.094+00:00", "case": "sonar-security-restart", "pid": 13886, "event": "started", "next_stage": "baseline", "completed": []}
+{"at": "2026-12-22T17:05:05.951+00:00", "case": "sonar-security-restart", "pid": 13886, "event": "checkpoint_preparing", "stage": "baseline"}
+{"at": "2026-12-22T17:05:05.951+00:00", "case": "sonar-security-restart", "pid": 13886, "event": "checkpoint_saved", "stage": "baseline", "failed_check": "app.success", "evidence_sha256": "82cb1ee14198ba28d3e4f09dac7817ff4f6f128c1b2adb0e3284273fd8325ce6"}
+{"at": "2026-12-22T17:05:10.833+00:00", "case": "sonar-security-restart", "pid": 13886, "event": "checkpoint_preparing", "stage": "investigation"}
+{"at": "2026-12-22T17:05:10.834+00:00", "case": "sonar-security-restart", "pid": 13886, "event": "checkpoint_saved", "stage": "investigation", "omega_run_id": "run_f6bcbb77-8427-43ae-85c3-678ad1563710"}
+{"at": "2026-12-22T17:05:29.606+00:00", "case": "sonar-security-restart", "pid": 13886, "event": "checkpoint_preparing", "stage": "patch"}
+{"at": "2026-12-22T17:05:29.607+00:00", "case": "sonar-security-restart", "pid": 13886, "event": "checkpoint_saved", "stage": "patch", "model_steps": 3, "tool_calls": 5, "candidate_sha256": "4dd9d7252076a1d993cc9d92bc0e9b1e2f0a627207c197ef9cb2b99d0051ba2d"}
+{"at": "2026-12-22T17:05:29.607+00:00", "case": "sonar-security-restart", "pid": 13886, "event": "waiting_for_stop", "next_stage": "verification", "candidate_sha256": "4dd9d7252076a1d993cc9d92bc0e9b1e2f0a627207c197ef9cb2b99d0051ba2d"}
+{"at": "2026-12-22T17:05:29.607+00:00", "case": "sonar-security-restart", "pid": 13886, "event": "interrupted", "signal": "SIGTERM", "next_stage": "verification", "candidate_sha256": "4dd9d7252076a1d993cc9d92bc0e9b1e2f0a627207c197ef9cb2b99d0051ba2d"}
+{"at": "2026-12-22T17:05:36.750+00:00", "case": "sonar-security-restart", "pid": 13978, "event": "resumed", "next_stage": "verification", "completed": ["baseline", "investigation", "patch"], "candidate_sha256": "4dd9d7252076a1d993cc9d92bc0e9b1e2f0a627207c197ef9cb2b99d0051ba2d"}
+{"at": "2026-12-22T17:05:36.750+00:00", "case": "sonar-security-restart", "pid": 13978, "event": "verifying_saved_patch", "candidate_sha256": "4dd9d7252076a1d993cc9d92bc0e9b1e2f0a627207c197ef9cb2b99d0051ba2d"}
+{"at": "2026-12-22T17:05:41.362+00:00", "case": "sonar-security-restart", "pid": 13978, "event": "checkpoint_preparing", "stage": "verification"}
+{"at": "2026-12-22T17:05:41.362+00:00", "case": "sonar-security-restart", "pid": 13978, "event": "checkpoint_saved", "stage": "verification", "omega_run_id": "run_c40bc524-ea7c-4216-a495-ff7b27045dfd", "status": "pass", "candidate_sha256": "4dd9d7252076a1d993cc9d92bc0e9b1e2f0a627207c197ef9cb2b99d0051ba2d"}
+{"at": "2026-12-22T17:05:41.362+00:00", "case": "sonar-security-restart", "pid": 13978, "event": "verdict", "status": "pass", "baseline_failed": "app.success", "patched_report": "patched.json", "patch": "patch.diff"}

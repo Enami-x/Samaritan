@@ -1,0 +1,13 @@
+{"at": "2026-12-22T18:58:43.502+00:00", "case": "stripe-check", "pid": 21957, "event": "started", "scenario": "double-fulfillment", "provider": "stripe", "next_stage": "baseline", "completed": []}
+{"at": "2026-12-22T18:58:50.774+00:00", "case": "stripe-check", "pid": 21957, "event": "checkpoint_preparing", "stage": "baseline"}
+{"at": "2026-12-22T18:58:50.775+00:00", "case": "stripe-check", "pid": 21957, "event": "checkpoint_saved", "stage": "baseline", "failed_checks": ["app.duplicate"], "evidence_sha256": "435db98eb381803ece72bd5b5f6cd479fa0379a6b0da8223c96c48cc992acbba"}
+{"at": "2026-12-22T18:59:03.499+00:00", "case": "stripe-check", "pid": 21957, "event": "checkpoint_preparing", "stage": "investigation"}
+{"at": "2026-12-22T18:59:03.500+00:00", "case": "stripe-check", "pid": 21957, "event": "checkpoint_saved", "stage": "investigation", "omega_run_id": "run_a969127a-7104-45e1-8303-d4c7c6419afb"}
+{"at": "2026-12-22T18:59:30.065+00:00", "case": "stripe-check", "pid": 21957, "event": "checkpoint_preparing", "stage": "patch"}
+{"at": "2026-12-22T18:59:30.066+00:00", "case": "stripe-check", "pid": 21957, "event": "checkpoint_saved", "stage": "patch", "model_steps": 3, "tool_calls": 5, "candidate_sha256": "1efc618f14f3a5ce10afff64aebc9c0218b30320b36e6bca2ba173d2fda00607"}
+{"at": "2026-12-22T18:59:30.066+00:00", "case": "stripe-check", "pid": 21957, "event": "verifying_saved_patch", "candidate_sha256": "1efc618f14f3a5ce10afff64aebc9c0218b30320b36e6bca2ba173d2fda00607"}
+{"at": "2026-12-22T18:59:38.349+00:00", "case": "stripe-check", "pid": 21957, "event": "checkpoint_preparing", "stage": "verification"}
+{"at": "2026-12-22T18:59:38.350+00:00", "case": "stripe-check", "pid": 21957, "event": "checkpoint_saved", "stage": "verification", "omega_run_id": "run_396656ef-d36d-40d8-b447-13426b981a85", "status": "pass", "candidate_sha256": "1efc618f14f3a5ce10afff64aebc9c0218b30320b36e6bca2ba173d2fda00607"}
+{"at": "2026-12-22T18:59:48.543+00:00", "case": "stripe-check", "pid": 21957, "event": "checkpoint_preparing", "stage": "sandbox"}
+{"at": "2026-12-22T18:59:48.544+00:00", "case": "stripe-check", "pid": 21957, "event": "checkpoint_saved", "stage": "sandbox", "status": "pass", "candidate_sha256": "1efc618f14f3a5ce10afff64aebc9c0218b30320b36e6bca2ba173d2fda00607"}
+{"at": "2026-12-22T18:59:48.544+00:00", "case": "stripe-check", "pid": 21957, "event": "verdict", "status": "pass", "provider": "stripe", "baseline_failed": ["app.duplicate"], "patched_report": "patched.json", "patch": "patch.diff"}

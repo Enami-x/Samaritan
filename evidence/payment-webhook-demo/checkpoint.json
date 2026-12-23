@@ -1,0 +1,27 @@
+{
+  "case": "payment-webhook-demo",
+  "completed": {
+    "baseline": {
+      "at": "2026-12-22T16:29:48.014+00:00",
+      "failed_check": "app.success",
+      "evidence_sha256": "65b1c6f099c16568ab2b56a73008997ddd1a0f1115bc61e523e545f89572ead1"
+    },
+    "investigation": {
+      "at": "2026-12-22T16:29:53.366+00:00",
+      "omega_run_id": "run_368d4c89-808d-4e43-9b00-f6dafe6a38b2"
+    },
+    "patch": {
+      "at": "2026-12-22T16:30:22.572+00:00",
+      "model_steps": 4,
+      "tool_calls": 6,
+      "candidate_sha256": "3ed9e605550d0add1856a581d704e90c99f08175c6bf71f2bdb654c4f918cbd6"
+    },
+    "verification": {
+      "at": "2026-12-22T16:30:39.499+00:00",
+      "omega_run_id": "run_80b25a20-c41c-4859-9de6-e5f0fe9c12d9",
+      "status": "pass",
+      "candidate_sha256": "3ed9e605550d0add1856a581d704e90c99f08175c6bf71f2bdb654c4f918cbd6"
+    }
+  },
+  "contract_sha256": "769e0bfff6c379909f84af9d35422115cfd1e66c87c0c40ec82f53b875fba3cf"
+}

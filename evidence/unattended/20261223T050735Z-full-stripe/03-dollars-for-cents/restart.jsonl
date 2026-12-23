@@ -1,0 +1,13 @@
+{"at": "2026-12-23T05:08:29.702+00:00", "case": "03-dollars-for-cents", "pid": 31888, "event": "started", "scenario": "dollars-for-cents", "provider": "stripe", "next_stage": "baseline", "completed": []}
+{"at": "2026-12-23T05:08:36.404+00:00", "case": "03-dollars-for-cents", "pid": 31888, "event": "checkpoint_preparing", "stage": "baseline"}
+{"at": "2026-12-23T05:08:36.404+00:00", "case": "03-dollars-for-cents", "pid": 31888, "event": "checkpoint_saved", "stage": "baseline", "failed_checks": ["app.success"], "evidence_sha256": "9d2e310ed0b2c7512fd760f78a3d26a5076aab6977e6c2027e0580c0b27ddefe"}
+{"at": "2026-12-23T05:08:44.243+00:00", "case": "03-dollars-for-cents", "pid": 31888, "event": "checkpoint_preparing", "stage": "investigation"}
+{"at": "2026-12-23T05:08:44.243+00:00", "case": "03-dollars-for-cents", "pid": 31888, "event": "checkpoint_saved", "stage": "investigation", "omega_run_id": "run_a72098c0-01a4-4f7a-aa42-21f7ffc87ab0"}
+{"at": "2026-12-23T05:09:10.987+00:00", "case": "03-dollars-for-cents", "pid": 31888, "event": "checkpoint_preparing", "stage": "patch"}
+{"at": "2026-12-23T05:09:10.987+00:00", "case": "03-dollars-for-cents", "pid": 31888, "event": "checkpoint_saved", "stage": "patch", "model_steps": 3, "tool_calls": 3, "candidate_sha256": "bcfcafa4cc59c6ac55bbcd63e6618a65696439130a773f975bbc7b0f213dad66"}
+{"at": "2026-12-23T05:09:10.987+00:00", "case": "03-dollars-for-cents", "pid": 31888, "event": "verifying_saved_patch", "candidate_sha256": "bcfcafa4cc59c6ac55bbcd63e6618a65696439130a773f975bbc7b0f213dad66"}
+{"at": "2026-12-23T05:09:17.324+00:00", "case": "03-dollars-for-cents", "pid": 31888, "event": "checkpoint_preparing", "stage": "verification"}
+{"at": "2026-12-23T05:09:17.325+00:00", "case": "03-dollars-for-cents", "pid": 31888, "event": "checkpoint_saved", "stage": "verification", "omega_run_id": "run_42a42cac-0fd0-4511-84e8-dc3984191338", "status": "pass", "candidate_sha256": "bcfcafa4cc59c6ac55bbcd63e6618a65696439130a773f975bbc7b0f213dad66"}
+{"at": "2026-12-23T05:09:25.560+00:00", "case": "03-dollars-for-cents", "pid": 31888, "event": "checkpoint_preparing", "stage": "sandbox"}
+{"at": "2026-12-23T05:09:25.561+00:00", "case": "03-dollars-for-cents", "pid": 31888, "event": "checkpoint_saved", "stage": "sandbox", "status": "pass", "candidate_sha256": "bcfcafa4cc59c6ac55bbcd63e6618a65696439130a773f975bbc7b0f213dad66"}
+{"at": "2026-12-23T05:09:25.561+00:00", "case": "03-dollars-for-cents", "pid": 31888, "event": "verdict", "status": "pass", "provider": "stripe", "fixes_tried": 1, "baseline_failed": ["app.success"], "patched_report": "patched.json", "patch": "patch.diff"}

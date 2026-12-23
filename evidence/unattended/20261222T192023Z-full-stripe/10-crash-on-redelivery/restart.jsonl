@@ -1,0 +1,13 @@
+{"at": "2026-12-22T21:40:24.828+00:00", "case": "10-crash-on-redelivery", "pid": 22773, "event": "started", "scenario": "crash-on-redelivery", "provider": "stripe", "next_stage": "baseline", "completed": []}
+{"at": "2026-12-22T21:40:31.615+00:00", "case": "10-crash-on-redelivery", "pid": 22773, "event": "checkpoint_preparing", "stage": "baseline"}
+{"at": "2026-12-22T21:40:31.616+00:00", "case": "10-crash-on-redelivery", "pid": 22773, "event": "checkpoint_saved", "stage": "baseline", "failed_checks": ["app.duplicate"], "evidence_sha256": "9a16889eb9082bd3adfb614ec200eb30c33afc6dbb1b455d14f4365c9fdf988e"}
+{"at": "2026-12-22T21:40:50.948+00:00", "case": "10-crash-on-redelivery", "pid": 22773, "event": "checkpoint_preparing", "stage": "investigation"}
+{"at": "2026-12-22T21:40:50.949+00:00", "case": "10-crash-on-redelivery", "pid": 22773, "event": "checkpoint_saved", "stage": "investigation", "omega_run_id": "run_949bddf8-ce73-4ece-ba1f-07a6a3981117"}
+{"at": "2026-12-22T21:41:19.015+00:00", "case": "10-crash-on-redelivery", "pid": 22773, "event": "checkpoint_preparing", "stage": "patch"}
+{"at": "2026-12-22T21:41:19.016+00:00", "case": "10-crash-on-redelivery", "pid": 22773, "event": "checkpoint_saved", "stage": "patch", "model_steps": 4, "tool_calls": 7, "candidate_sha256": "456b277e066ff956fe31978b8bb46aecc9c05f46826c4d67d7f603ca6d531427"}
+{"at": "2026-12-22T21:41:19.016+00:00", "case": "10-crash-on-redelivery", "pid": 22773, "event": "verifying_saved_patch", "candidate_sha256": "456b277e066ff956fe31978b8bb46aecc9c05f46826c4d67d7f603ca6d531427"}
+{"at": "2026-12-22T21:41:22.843+00:00", "case": "10-crash-on-redelivery", "pid": 22773, "event": "checkpoint_preparing", "stage": "verification"}
+{"at": "2026-12-22T21:41:22.843+00:00", "case": "10-crash-on-redelivery", "pid": 22773, "event": "checkpoint_saved", "stage": "verification", "omega_run_id": "run_55a28705-e55a-4b90-b852-124a393f0bf5", "status": "pass", "candidate_sha256": "456b277e066ff956fe31978b8bb46aecc9c05f46826c4d67d7f603ca6d531427"}
+{"at": "2026-12-22T21:41:30.746+00:00", "case": "10-crash-on-redelivery", "pid": 22773, "event": "checkpoint_preparing", "stage": "sandbox"}
+{"at": "2026-12-22T21:41:30.747+00:00", "case": "10-crash-on-redelivery", "pid": 22773, "event": "checkpoint_saved", "stage": "sandbox", "status": "pass", "candidate_sha256": "456b277e066ff956fe31978b8bb46aecc9c05f46826c4d67d7f603ca6d531427"}
+{"at": "2026-12-22T21:41:30.747+00:00", "case": "10-crash-on-redelivery", "pid": 22773, "event": "verdict", "status": "pass", "provider": "stripe", "baseline_failed": ["app.duplicate"], "patched_report": "patched.json", "patch": "patch.diff"}

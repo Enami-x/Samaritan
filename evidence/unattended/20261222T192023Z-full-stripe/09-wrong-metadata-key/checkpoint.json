@@ -1,0 +1,36 @@
+{
+  "case": "09-wrong-metadata-key",
+  "completed": {
+    "baseline": {
+      "at": "2026-12-22T21:18:31.607+00:00",
+      "failed_checks": [
+        "app.success"
+      ],
+      "evidence_sha256": "fb4c288e2ed6aa300bc304e22471aa1b334583c771f2f9d1a8ecdd469adb552c"
+    },
+    "investigation": {
+      "at": "2026-12-22T21:18:40.236+00:00",
+      "omega_run_id": "run_eb62e030-81d0-40b1-b6d8-a4e40b11fa98"
+    },
+    "patch": {
+      "at": "2026-12-22T21:19:10.238+00:00",
+      "model_steps": 3,
+      "tool_calls": 5,
+      "candidate_sha256": "e917f043ea2446f1ffb424faa3628db20bc2286b8b64ace0efef89c26ea8ce10"
+    },
+    "verification": {
+      "at": "2026-12-22T21:19:14.424+00:00",
+      "omega_run_id": "run_f4a2f8be-2745-4b11-95c8-1efb1c97f3e5",
+      "status": "pass",
+      "candidate_sha256": "e917f043ea2446f1ffb424faa3628db20bc2286b8b64ace0efef89c26ea8ce10"
+    },
+    "sandbox": {
+      "at": "2026-12-22T21:19:21.724+00:00",
+      "status": "pass",
+      "candidate_sha256": "e917f043ea2446f1ffb424faa3628db20bc2286b8b64ace0efef89c26ea8ce10"
+    }
+  },
+  "scenario": "wrong-metadata-key",
+  "provider": "stripe",
+  "contract_sha256": "df61de4cc983ea54d2c144f2237d4846f19987ef3939c1861c31e0669ec1ab0d"
+}

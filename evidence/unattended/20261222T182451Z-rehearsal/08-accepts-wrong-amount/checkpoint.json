@@ -1,0 +1,30 @@
+{
+  "case": "08-accepts-wrong-amount",
+  "completed": {
+    "baseline": {
+      "at": "2026-12-22T18:30:53.261+00:00",
+      "failed_checks": [
+        "app.rejects_invalid_events"
+      ],
+      "evidence_sha256": "e52143d7490019664f437e65fba2329076d52a058f41ac79bd6cf7274a7b344a"
+    },
+    "investigation": {
+      "at": "2026-12-22T18:31:06.502+00:00",
+      "omega_run_id": "run_e6835bfb-9cc2-4248-95b3-d82f96b4ced8"
+    },
+    "patch": {
+      "at": "2026-12-22T18:31:41.988+00:00",
+      "model_steps": 3,
+      "tool_calls": 5,
+      "candidate_sha256": "72528ac1f3fd6501aa7b2c1f97387267eaf281fc0af83786330fb93f3f9a4eaf"
+    },
+    "verification": {
+      "at": "2026-12-22T18:31:47.828+00:00",
+      "omega_run_id": "run_e6c40818-2d37-46db-aa86-5150a7910a07",
+      "status": "pass",
+      "candidate_sha256": "72528ac1f3fd6501aa7b2c1f97387267eaf281fc0af83786330fb93f3f9a4eaf"
+    }
+  },
+  "scenario": "accepts-wrong-amount",
+  "contract_sha256": "c41b72b5dee79b5b73fd6a58e7343423d03635cccde4ca1248fc62efa6db29f4"
+}

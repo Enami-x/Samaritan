@@ -1,0 +1,30 @@
+{
+  "case": "03-dollars-for-cents",
+  "completed": {
+    "baseline": {
+      "at": "2026-12-22T18:25:26.313+00:00",
+      "failed_checks": [
+        "app.success"
+      ],
+      "evidence_sha256": "ac2da6803cd83d0ad7d41dd0bc1e872fed47a56fc2b0a2411b807c93b45eb622"
+    },
+    "investigation": {
+      "at": "2026-12-22T18:25:33.591+00:00",
+      "omega_run_id": "run_db79cd22-48a8-4b5f-9cfc-f58a3185399f"
+    },
+    "patch": {
+      "at": "2026-12-22T18:25:58.472+00:00",
+      "model_steps": 3,
+      "tool_calls": 5,
+      "candidate_sha256": "bcfcafa4cc59c6ac55bbcd63e6618a65696439130a773f975bbc7b0f213dad66"
+    },
+    "verification": {
+      "at": "2026-12-22T18:26:03.914+00:00",
+      "omega_run_id": "run_a30f5441-a5bf-4121-96a3-eb1ec1553dac",
+      "status": "pass",
+      "candidate_sha256": "bcfcafa4cc59c6ac55bbcd63e6618a65696439130a773f975bbc7b0f213dad66"
+    }
+  },
+  "scenario": "dollars-for-cents",
+  "contract_sha256": "d6a1b77f59890ddd594887a0eb37229637386eb685018fa7bf967240931998b5"
+}

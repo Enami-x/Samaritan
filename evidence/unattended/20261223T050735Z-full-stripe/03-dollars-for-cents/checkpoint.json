@@ -1,0 +1,36 @@
+{
+  "case": "03-dollars-for-cents",
+  "completed": {
+    "baseline": {
+      "at": "2026-12-23T05:08:36.404+00:00",
+      "failed_checks": [
+        "app.success"
+      ],
+      "evidence_sha256": "9d2e310ed0b2c7512fd760f78a3d26a5076aab6977e6c2027e0580c0b27ddefe"
+    },
+    "investigation": {
+      "at": "2026-12-23T05:08:44.243+00:00",
+      "omega_run_id": "run_a72098c0-01a4-4f7a-aa42-21f7ffc87ab0"
+    },
+    "patch": {
+      "at": "2026-12-23T05:09:10.987+00:00",
+      "model_steps": 3,
+      "tool_calls": 3,
+      "candidate_sha256": "bcfcafa4cc59c6ac55bbcd63e6618a65696439130a773f975bbc7b0f213dad66"
+    },
+    "verification": {
+      "at": "2026-12-23T05:09:17.324+00:00",
+      "omega_run_id": "run_42a42cac-0fd0-4511-84e8-dc3984191338",
+      "status": "pass",
+      "candidate_sha256": "bcfcafa4cc59c6ac55bbcd63e6618a65696439130a773f975bbc7b0f213dad66"
+    },
+    "sandbox": {
+      "at": "2026-12-23T05:09:25.560+00:00",
+      "status": "pass",
+      "candidate_sha256": "bcfcafa4cc59c6ac55bbcd63e6618a65696439130a773f975bbc7b0f213dad66"
+    }
+  },
+  "scenario": "dollars-for-cents",
+  "provider": "stripe",
+  "contract_sha256": "dd4b0164f9f85b9ffb8946e98005b466a465d0347bc313484894ce2a6e0b3480"
+}

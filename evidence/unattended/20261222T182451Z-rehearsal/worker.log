@@ -1,0 +1,139 @@
+{"at": "2026-12-22T18:24:51.393+00:00", "case": null, "event": "worker_started", "pid": 19323, "drain": false}
+{"at": "2026-12-22T18:24:51.395+00:00", "case": "01-wrong-event-name", "event": "claimed", "attempt": 1}
+{"at": "2026-12-22T18:24:51.397+00:00", "case": "01-wrong-event-name", "pid": 19323, "event": "started", "scenario": "wrong-event-name", "next_stage": "baseline", "completed": []}
+{"at": "2026-12-22T18:24:52.754+00:00", "case": "01-wrong-event-name", "pid": 19323, "event": "checkpoint_preparing", "stage": "baseline"}
+{"at": "2026-12-22T18:24:52.754+00:00", "case": "01-wrong-event-name", "pid": 19323, "event": "checkpoint_saved", "stage": "baseline", "failed_checks": ["app.success"], "evidence_sha256": "7ab9cd9c12f73e14e05b3e043a272de8cd43af7189fa0e6b7593c049e2dca3ef"}
+{"at": "2026-12-22T18:24:58.354+00:00", "case": "01-wrong-event-name", "pid": 19323, "event": "checkpoint_preparing", "stage": "investigation"}
+{"at": "2026-12-22T18:24:58.355+00:00", "case": "01-wrong-event-name", "pid": 19323, "event": "checkpoint_saved", "stage": "investigation", "omega_run_id": "run_137730f0-2950-4e3f-a5fe-bd5bf80ec998"}
+{"at": "2026-12-22T18:25:19.189+00:00", "case": "01-wrong-event-name", "pid": 19323, "event": "checkpoint_preparing", "stage": "patch"}
+{"at": "2026-12-22T18:25:19.190+00:00", "case": "01-wrong-event-name", "pid": 19323, "event": "checkpoint_saved", "stage": "patch", "model_steps": 3, "tool_calls": 3, "candidate_sha256": "bcfcafa4cc59c6ac55bbcd63e6618a65696439130a773f975bbc7b0f213dad66"}
+{"at": "2026-12-22T18:25:19.190+00:00", "case": "01-wrong-event-name", "pid": 19323, "event": "verifying_saved_patch", "candidate_sha256": "bcfcafa4cc59c6ac55bbcd63e6618a65696439130a773f975bbc7b0f213dad66"}
+{"at": "2026-12-22T18:25:24.943+00:00", "case": "01-wrong-event-name", "pid": 19323, "event": "checkpoint_preparing", "stage": "verification"}
+{"at": "2026-12-22T18:25:24.943+00:00", "case": "01-wrong-event-name", "pid": 19323, "event": "checkpoint_saved", "stage": "verification", "omega_run_id": "run_900ee287-1513-4b6c-8c1a-92d9f9f646ef", "status": "pass", "candidate_sha256": "bcfcafa4cc59c6ac55bbcd63e6618a65696439130a773f975bbc7b0f213dad66"}
+{"at": "2026-12-22T18:25:24.944+00:00", "case": "01-wrong-event-name", "pid": 19323, "event": "verdict", "status": "pass", "baseline_failed": ["app.success"], "patched_report": "patched.json", "patch": "patch.diff"}
+{"at": "2026-12-22T18:25:24.944+00:00", "case": "01-wrong-event-name", "event": "finished", "status": "solved"}
+{"at": "2026-12-22T18:25:24.945+00:00", "case": "02-missing-approval", "event": "claimed", "attempt": 1}
+{"at": "2026-12-22T18:25:24.945+00:00", "case": "02-missing-approval", "pid": 19323, "event": "blocked", "reason": "Customer approval to work on this project is missing."}
+{"at": "2026-12-22T18:25:24.945+00:00", "case": "02-missing-approval", "event": "finished", "status": "blocked", "blocker": "approval", "reason": "Customer approval to work on this project is missing."}
+{"at": "2026-12-22T18:25:24.946+00:00", "case": "03-dollars-for-cents", "event": "claimed", "attempt": 1}
+{"at": "2026-12-22T18:25:24.949+00:00", "case": "03-dollars-for-cents", "pid": 19323, "event": "started", "scenario": "dollars-for-cents", "next_stage": "baseline", "completed": []}
+{"at": "2026-12-22T18:25:26.313+00:00", "case": "03-dollars-for-cents", "pid": 19323, "event": "checkpoint_preparing", "stage": "baseline"}
+{"at": "2026-12-22T18:25:26.314+00:00", "case": "03-dollars-for-cents", "pid": 19323, "event": "checkpoint_saved", "stage": "baseline", "failed_checks": ["app.success"], "evidence_sha256": "ac2da6803cd83d0ad7d41dd0bc1e872fed47a56fc2b0a2411b807c93b45eb622"}
+{"at": "2026-12-22T18:25:33.591+00:00", "case": "03-dollars-for-cents", "pid": 19323, "event": "checkpoint_preparing", "stage": "investigation"}
+{"at": "2026-12-22T18:25:33.591+00:00", "case": "03-dollars-for-cents", "pid": 19323, "event": "checkpoint_saved", "stage": "investigation", "omega_run_id": "run_db79cd22-48a8-4b5f-9cfc-f58a3185399f"}
+{"at": "2026-12-22T18:25:58.472+00:00", "case": "03-dollars-for-cents", "pid": 19323, "event": "checkpoint_preparing", "stage": "patch"}
+{"at": "2026-12-22T18:25:58.473+00:00", "case": "03-dollars-for-cents", "pid": 19323, "event": "checkpoint_saved", "stage": "patch", "model_steps": 3, "tool_calls": 5, "candidate_sha256": "bcfcafa4cc59c6ac55bbcd63e6618a65696439130a773f975bbc7b0f213dad66"}
+{"at": "2026-12-22T18:25:58.473+00:00", "case": "03-dollars-for-cents", "pid": 19323, "event": "verifying_saved_patch", "candidate_sha256": "bcfcafa4cc59c6ac55bbcd63e6618a65696439130a773f975bbc7b0f213dad66"}
+{"at": "2026-12-22T18:26:03.914+00:00", "case": "03-dollars-for-cents", "pid": 19323, "event": "checkpoint_preparing", "stage": "verification"}
+{"at": "2026-12-22T18:26:03.915+00:00", "case": "03-dollars-for-cents", "pid": 19323, "event": "checkpoint_saved", "stage": "verification", "omega_run_id": "run_a30f5441-a5bf-4121-96a3-eb1ec1553dac", "status": "pass", "candidate_sha256": "bcfcafa4cc59c6ac55bbcd63e6618a65696439130a773f975bbc7b0f213dad66"}
+{"at": "2026-12-22T18:26:03.915+00:00", "case": "03-dollars-for-cents", "pid": 19323, "event": "verdict", "status": "pass", "baseline_failed": ["app.success"], "patched_report": "patched.json", "patch": "patch.diff"}
+{"at": "2026-12-22T18:26:03.915+00:00", "case": "03-dollars-for-cents", "event": "finished", "status": "solved"}
+{"at": "2026-12-22T18:26:03.916+00:00", "case": "04-double-fulfillment", "event": "claimed", "attempt": 1}
+{"at": "2026-12-22T18:26:03.919+00:00", "case": "04-double-fulfillment", "pid": 19323, "event": "started", "scenario": "double-fulfillment", "next_stage": "baseline", "completed": []}
+{"at": "2026-12-22T18:26:05.301+00:00", "case": "04-double-fulfillment", "pid": 19323, "event": "checkpoint_preparing", "stage": "baseline"}
+{"at": "2026-12-22T18:26:05.302+00:00", "case": "04-double-fulfillment", "pid": 19323, "event": "checkpoint_saved", "stage": "baseline", "failed_checks": ["app.duplicate"], "evidence_sha256": "d175b5e084ecf2fb27d1dd6e302ea418fdff023841255351c36a828170392c5e"}
+{"at": "2026-12-22T18:26:16.853+00:00", "case": "04-double-fulfillment", "pid": 19323, "event": "checkpoint_preparing", "stage": "investigation"}
+{"at": "2026-12-22T18:26:16.853+00:00", "case": "04-double-fulfillment", "pid": 19323, "event": "checkpoint_saved", "stage": "investigation", "omega_run_id": "run_5250b37e-db55-413f-9ffa-c6e02ff3c6cd"}
+{"at": "2026-12-22T18:26:45.017+00:00", "case": "04-double-fulfillment", "pid": 19323, "event": "checkpoint_preparing", "stage": "patch"}
+{"at": "2026-12-22T18:26:45.018+00:00", "case": "04-double-fulfillment", "pid": 19323, "event": "checkpoint_saved", "stage": "patch", "model_steps": 4, "tool_calls": 6, "candidate_sha256": "1efc618f14f3a5ce10afff64aebc9c0218b30320b36e6bca2ba173d2fda00607"}
+{"at": "2026-12-22T18:26:45.018+00:00", "case": "04-double-fulfillment", "pid": 19323, "event": "verifying_saved_patch", "candidate_sha256": "1efc618f14f3a5ce10afff64aebc9c0218b30320b36e6bca2ba173d2fda00607"}
+{"at": "2026-12-22T18:26:50.594+00:00", "case": "04-double-fulfillment", "pid": 19323, "event": "checkpoint_preparing", "stage": "verification"}
+{"at": "2026-12-22T18:26:50.594+00:00", "case": "04-double-fulfillment", "pid": 19323, "event": "checkpoint_saved", "stage": "verification", "omega_run_id": "run_bb6c241e-6466-4e03-8da7-9492abf2e464", "status": "pass", "candidate_sha256": "1efc618f14f3a5ce10afff64aebc9c0218b30320b36e6bca2ba173d2fda00607"}
+{"at": "2026-12-22T18:26:50.594+00:00", "case": "04-double-fulfillment", "pid": 19323, "event": "verdict", "status": "pass", "baseline_failed": ["app.duplicate"], "patched_report": "patched.json", "patch": "patch.diff"}
+{"at": "2026-12-22T18:26:50.595+00:00", "case": "04-double-fulfillment", "event": "finished", "status": "solved"}
+{"at": "2026-12-22T18:27:52.736+00:00", "case": "05-fulfills-declined", "event": "claimed", "attempt": 1}
+{"at": "2026-12-22T18:27:52.744+00:00", "case": "05-fulfills-declined", "pid": 19323, "event": "started", "scenario": "fulfills-declined", "next_stage": "baseline", "completed": []}
+{"at": "2026-12-22T18:27:54.122+00:00", "case": "05-fulfills-declined", "pid": 19323, "event": "checkpoint_preparing", "stage": "baseline"}
+{"at": "2026-12-22T18:27:54.123+00:00", "case": "05-fulfills-declined", "pid": 19323, "event": "checkpoint_saved", "stage": "baseline", "failed_checks": ["app.decline", "app.rejects_invalid_events"], "evidence_sha256": "2d38e7cf8d1892f908285c38497ab51374112a68d0f1212b8c3749f1dc9e1dab"}
+{"at": "2026-12-22T18:28:11.790+00:00", "case": "05-fulfills-declined", "pid": 19323, "event": "checkpoint_preparing", "stage": "investigation"}
+{"at": "2026-12-22T18:28:11.791+00:00", "case": "05-fulfills-declined", "pid": 19323, "event": "checkpoint_saved", "stage": "investigation", "omega_run_id": "run_5c2686fd-089b-4ccf-8d21-05ad17b5206c"}
+{"at": "2026-12-22T18:28:41.627+00:00", "case": "05-fulfills-declined", "pid": 19323, "event": "checkpoint_preparing", "stage": "patch"}
+{"at": "2026-12-22T18:28:41.628+00:00", "case": "05-fulfills-declined", "pid": 19323, "event": "checkpoint_saved", "stage": "patch", "model_steps": 3, "tool_calls": 5, "candidate_sha256": "a80695f030f7044979e781fdb69d819cd3ee6e0e8565f7e29f71caf3eae41345"}
+{"at": "2026-12-22T18:28:41.628+00:00", "case": "05-fulfills-declined", "pid": 19323, "event": "verifying_saved_patch", "candidate_sha256": "a80695f030f7044979e781fdb69d819cd3ee6e0e8565f7e29f71caf3eae41345"}
+{"at": "2026-12-22T18:28:47.774+00:00", "case": "05-fulfills-declined", "pid": 19323, "event": "checkpoint_preparing", "stage": "verification"}
+{"at": "2026-12-22T18:28:47.774+00:00", "case": "05-fulfills-declined", "pid": 19323, "event": "checkpoint_saved", "stage": "verification", "omega_run_id": "run_d6a83ccd-5602-454b-83f8-49e69d2fd5f3", "status": "pass", "candidate_sha256": "a80695f030f7044979e781fdb69d819cd3ee6e0e8565f7e29f71caf3eae41345"}
+{"at": "2026-12-22T18:28:47.775+00:00", "case": "05-fulfills-declined", "pid": 19323, "event": "verdict", "status": "pass", "baseline_failed": ["app.decline", "app.rejects_invalid_events"], "patched_report": "patched.json", "patch": "patch.diff"}
+{"at": "2026-12-22T18:28:47.775+00:00", "case": "05-fulfills-declined", "event": "finished", "status": "solved"}
+{"at": "2026-12-22T18:28:47.776+00:00", "case": "06-crash-on-payment", "event": "claimed", "attempt": 1}
+{"at": "2026-12-22T18:28:47.778+00:00", "case": "06-crash-on-payment", "pid": 19323, "event": "started", "scenario": "crash-on-payment", "next_stage": "baseline", "completed": []}
+{"at": "2026-12-22T18:28:49.152+00:00", "case": "06-crash-on-payment", "pid": 19323, "event": "checkpoint_preparing", "stage": "baseline"}
+{"at": "2026-12-22T18:28:49.152+00:00", "case": "06-crash-on-payment", "pid": 19323, "event": "checkpoint_saved", "stage": "baseline", "failed_checks": ["app.success", "app.duplicate", "app.rejects_invalid_events"], "evidence_sha256": "53ffd690994ca4d54c696fbcb22d279a77e172558dbab6b609a5358e3b090679"}
+{"at": "2026-12-22T18:29:01.727+00:00", "case": "06-crash-on-payment", "pid": 19323, "event": "checkpoint_preparing", "stage": "investigation"}
+{"at": "2026-12-22T18:29:01.727+00:00", "case": "06-crash-on-payment", "pid": 19323, "event": "checkpoint_saved", "stage": "investigation", "omega_run_id": "run_40fa7293-0904-47e0-a873-ff15d0a5d5e7"}
+{"at": "2026-12-22T18:29:35.151+00:00", "case": "06-crash-on-payment", "pid": 19323, "event": "checkpoint_preparing", "stage": "patch"}
+{"at": "2026-12-22T18:29:35.152+00:00", "case": "06-crash-on-payment", "pid": 19323, "event": "checkpoint_saved", "stage": "patch", "model_steps": 4, "tool_calls": 7, "candidate_sha256": "c4eaac3efc530550faf8dc9d6b55c24c7d14afe0d2682bdc20abc94ba41c7927"}
+{"at": "2026-12-22T18:29:35.152+00:00", "case": "06-crash-on-payment", "pid": 19323, "event": "verifying_saved_patch", "candidate_sha256": "c4eaac3efc530550faf8dc9d6b55c24c7d14afe0d2682bdc20abc94ba41c7927"}
+{"at": "2026-12-22T18:29:40.346+00:00", "case": "06-crash-on-payment", "pid": 19323, "event": "checkpoint_preparing", "stage": "verification"}
+{"at": "2026-12-22T18:29:40.346+00:00", "case": "06-crash-on-payment", "pid": 19323, "event": "checkpoint_saved", "stage": "verification", "omega_run_id": "run_99d259ca-3a75-46fe-b2ee-5241fabd4dbf", "status": "pass", "candidate_sha256": "c4eaac3efc530550faf8dc9d6b55c24c7d14afe0d2682bdc20abc94ba41c7927"}
+{"at": "2026-12-22T18:29:40.347+00:00", "case": "06-crash-on-payment", "pid": 19323, "event": "verdict", "status": "pass", "baseline_failed": ["app.success", "app.duplicate", "app.rejects_invalid_events"], "patched_report": "patched.json", "patch": "patch.diff"}
+{"at": "2026-12-22T18:29:40.347+00:00", "case": "06-crash-on-payment", "event": "finished", "status": "solved"}
+{"at": "2026-12-22T18:29:52.375+00:00", "case": "07-healthy-app", "event": "claimed", "attempt": 1}
+{"at": "2026-12-22T18:29:52.381+00:00", "case": "07-healthy-app", "pid": 19323, "event": "started", "scenario": "healthy-app", "next_stage": "baseline", "completed": []}
+{"at": "2026-12-22T18:29:53.746+00:00", "case": "07-healthy-app", "pid": 19323, "event": "blocked", "reason": "The app passed every check as supplied, so there is no failure to repair."}
+{"at": "2026-12-22T18:29:53.746+00:00", "case": "07-healthy-app", "event": "finished", "status": "blocked", "blocker": "not_reproduced", "reason": "The app passed every check as supplied, so there is no failure to repair."}
+{"at": "2026-12-22T18:30:51.865+00:00", "case": "08-accepts-wrong-amount", "event": "claimed", "attempt": 1}
+{"at": "2026-12-22T18:30:51.872+00:00", "case": "08-accepts-wrong-amount", "pid": 19323, "event": "started", "scenario": "accepts-wrong-amount", "next_stage": "baseline", "completed": []}
+{"at": "2026-12-22T18:30:53.261+00:00", "case": "08-accepts-wrong-amount", "pid": 19323, "event": "checkpoint_preparing", "stage": "baseline"}
+{"at": "2026-12-22T18:30:53.261+00:00", "case": "08-accepts-wrong-amount", "pid": 19323, "event": "checkpoint_saved", "stage": "baseline", "failed_checks": ["app.rejects_invalid_events"], "evidence_sha256": "e52143d7490019664f437e65fba2329076d52a058f41ac79bd6cf7274a7b344a"}
+{"at": "2026-12-22T18:31:06.502+00:00", "case": "08-accepts-wrong-amount", "pid": 19323, "event": "checkpoint_preparing", "stage": "investigation"}
+{"at": "2026-12-22T18:31:06.503+00:00", "case": "08-accepts-wrong-amount", "pid": 19323, "event": "checkpoint_saved", "stage": "investigation", "omega_run_id": "run_e6835bfb-9cc2-4248-95b3-d82f96b4ced8"}
+{"at": "2026-12-22T18:31:12.044+00:00", "case": null, "event": "worker_started", "pid": 19906, "drain": false}
+{"at": "2026-12-22T18:31:12.045+00:00", "case": "08-accepts-wrong-amount", "event": "recovered"}
+{"at": "2026-12-22T18:31:12.047+00:00", "case": "08-accepts-wrong-amount", "event": "claimed", "attempt": 2}
+{"at": "2026-12-22T18:31:12.050+00:00", "case": "08-accepts-wrong-amount", "pid": 19906, "event": "resumed", "scenario": "accepts-wrong-amount", "next_stage": "patch", "completed": ["baseline", "investigation"]}
+{"at": "2026-12-22T18:31:41.988+00:00", "case": "08-accepts-wrong-amount", "pid": 19906, "event": "checkpoint_preparing", "stage": "patch"}
+{"at": "2026-12-22T18:31:41.989+00:00", "case": "08-accepts-wrong-amount", "pid": 19906, "event": "checkpoint_saved", "stage": "patch", "model_steps": 3, "tool_calls": 5, "candidate_sha256": "72528ac1f3fd6501aa7b2c1f97387267eaf281fc0af83786330fb93f3f9a4eaf"}
+{"at": "2026-12-22T18:31:41.989+00:00", "case": "08-accepts-wrong-amount", "pid": 19906, "event": "verifying_saved_patch", "candidate_sha256": "72528ac1f3fd6501aa7b2c1f97387267eaf281fc0af83786330fb93f3f9a4eaf"}
+{"at": "2026-12-22T18:31:47.828+00:00", "case": "08-accepts-wrong-amount", "pid": 19906, "event": "checkpoint_preparing", "stage": "verification"}
+{"at": "2026-12-22T18:31:47.829+00:00", "case": "08-accepts-wrong-amount", "pid": 19906, "event": "checkpoint_saved", "stage": "verification", "omega_run_id": "run_e6c40818-2d37-46db-aa86-5150a7910a07", "status": "pass", "candidate_sha256": "72528ac1f3fd6501aa7b2c1f97387267eaf281fc0af83786330fb93f3f9a4eaf"}
+{"at": "2026-12-22T18:31:47.829+00:00", "case": "08-accepts-wrong-amount", "pid": 19906, "event": "verdict", "status": "pass", "baseline_failed": ["app.rejects_invalid_events"], "patched_report": "patched.json", "patch": "patch.diff"}
+{"at": "2026-12-22T18:31:47.830+00:00", "case": "08-accepts-wrong-amount", "event": "finished", "status": "solved"}
+{"at": "2026-12-22T18:31:47.830+00:00", "case": "09-accepts-wrong-currency", "event": "claimed", "attempt": 1}
+{"at": "2026-12-22T18:31:47.833+00:00", "case": "09-accepts-wrong-currency", "pid": 19906, "event": "started", "scenario": "accepts-wrong-currency", "next_stage": "baseline", "completed": []}
+{"at": "2026-12-22T18:31:49.315+00:00", "case": "09-accepts-wrong-currency", "pid": 19906, "event": "checkpoint_preparing", "stage": "baseline"}
+{"at": "2026-12-22T18:31:49.316+00:00", "case": "09-accepts-wrong-currency", "pid": 19906, "event": "checkpoint_saved", "stage": "baseline", "failed_checks": ["app.rejects_invalid_events"], "evidence_sha256": "ea037e51c1edc9c547d553ca8aee94d7626b20d9dbbd95b6c89015a2e7b1ae09"}
+{"at": "2026-12-22T18:31:58.314+00:00", "case": "09-accepts-wrong-currency", "pid": 19906, "event": "checkpoint_preparing", "stage": "investigation"}
+{"at": "2026-12-22T18:31:58.314+00:00", "case": "09-accepts-wrong-currency", "pid": 19906, "event": "checkpoint_saved", "stage": "investigation", "omega_run_id": "run_bb7287b5-2419-4809-a921-a4d8047d1457"}
+{"at": "2026-12-22T18:32:24.828+00:00", "case": "09-accepts-wrong-currency", "pid": 19906, "event": "checkpoint_preparing", "stage": "patch"}
+{"at": "2026-12-22T18:32:24.829+00:00", "case": "09-accepts-wrong-currency", "pid": 19906, "event": "checkpoint_saved", "stage": "patch", "model_steps": 3, "tool_calls": 5, "candidate_sha256": "bcfcafa4cc59c6ac55bbcd63e6618a65696439130a773f975bbc7b0f213dad66"}
+{"at": "2026-12-22T18:32:24.829+00:00", "case": "09-accepts-wrong-currency", "pid": 19906, "event": "verifying_saved_patch", "candidate_sha256": "bcfcafa4cc59c6ac55bbcd63e6618a65696439130a773f975bbc7b0f213dad66"}
+{"at": "2026-12-22T18:32:31.326+00:00", "case": "09-accepts-wrong-currency", "pid": 19906, "event": "checkpoint_preparing", "stage": "verification"}
+{"at": "2026-12-22T18:32:31.327+00:00", "case": "09-accepts-wrong-currency", "pid": 19906, "event": "checkpoint_saved", "stage": "verification", "omega_run_id": "run_98c1e2ba-563b-4a4d-be43-0fb17dbf9587", "status": "pass", "candidate_sha256": "bcfcafa4cc59c6ac55bbcd63e6618a65696439130a773f975bbc7b0f213dad66"}
+{"at": "2026-12-22T18:32:31.328+00:00", "case": "09-accepts-wrong-currency", "pid": 19906, "event": "verdict", "status": "pass", "baseline_failed": ["app.rejects_invalid_events"], "patched_report": "patched.json", "patch": "patch.diff"}
+{"at": "2026-12-22T18:32:31.328+00:00", "case": "09-accepts-wrong-currency", "event": "finished", "status": "solved"}
+{"at": "2026-12-22T18:35:05.651+00:00", "case": "10-wrong-metadata-key", "event": "claimed", "attempt": 1}
+{"at": "2026-12-22T18:35:05.664+00:00", "case": "10-wrong-metadata-key", "pid": 19906, "event": "started", "scenario": "wrong-metadata-key", "next_stage": "baseline", "completed": []}
+{"at": "2026-12-22T18:35:07.372+00:00", "case": "10-wrong-metadata-key", "pid": 19906, "event": "checkpoint_preparing", "stage": "baseline"}
+{"at": "2026-12-22T18:35:07.372+00:00", "case": "10-wrong-metadata-key", "pid": 19906, "event": "checkpoint_saved", "stage": "baseline", "failed_checks": ["app.success"], "evidence_sha256": "030cfa56f312df795a6903316b34474912110bf93e9eebc7f44049a16e17bf91"}
+{"at": "2026-12-22T18:35:07.532+00:00", "case": "10-wrong-metadata-key", "pid": 19906, "event": "retrying_later", "reason": "Omega investigator exited 1: ENOENT: no such file or directory, open '/Users/abhi/Else/samaritan/evidence/unattended/20261222T182451Z-rehearsal/faults/package.json'"}
+{"at": "2026-12-22T18:35:07.532+00:00", "case": "10-wrong-metadata-key", "event": "retry_scheduled", "retry_at": "2026-12-22T18:36:07.532+00:00", "reason": "Omega investigator exited 1: ENOENT: no such file or directory, open '/Users/abhi/Else/samaritan/evidence/unattended/20261222T182451Z-rehearsal/faults/package.json'"}
+{"at": "2026-12-22T18:36:07.661+00:00", "case": "10-wrong-metadata-key", "event": "claimed", "attempt": 2}
+{"at": "2026-12-22T18:36:07.669+00:00", "case": "10-wrong-metadata-key", "pid": 19906, "event": "resumed", "scenario": "wrong-metadata-key", "next_stage": "investigation", "completed": ["baseline"]}
+{"at": "2026-12-22T18:36:07.829+00:00", "case": "10-wrong-metadata-key", "pid": 19906, "event": "retrying_later", "reason": "Omega investigator exited 1: ENOENT: no such file or directory, open '/Users/abhi/Else/samaritan/evidence/unattended/20261222T182451Z-rehearsal/faults/package.json'"}
+{"at": "2026-12-22T18:36:07.830+00:00", "case": "10-wrong-metadata-key", "event": "retry_scheduled", "retry_at": "2026-12-22T18:38:07.829+00:00", "reason": "Omega investigator exited 1: ENOENT: no such file or directory, open '/Users/abhi/Else/samaritan/evidence/unattended/20261222T182451Z-rehearsal/faults/package.json'"}
+{"at": "2026-12-22T18:38:08.076+00:00", "case": "10-wrong-metadata-key", "event": "claimed", "attempt": 3}
+{"at": "2026-12-22T18:38:08.084+00:00", "case": "10-wrong-metadata-key", "pid": 19906, "event": "resumed", "scenario": "wrong-metadata-key", "next_stage": "investigation", "completed": ["baseline"]}
+{"at": "2026-12-22T18:38:17.104+00:00", "case": "10-wrong-metadata-key", "pid": 19906, "event": "checkpoint_preparing", "stage": "investigation"}
+{"at": "2026-12-22T18:38:17.104+00:00", "case": "10-wrong-metadata-key", "pid": 19906, "event": "checkpoint_saved", "stage": "investigation", "omega_run_id": "run_f22c8d56-8be4-4b35-93d8-13d3e070d9f7"}
+{"at": "2026-12-22T18:38:49.310+00:00", "case": "10-wrong-metadata-key", "pid": 19906, "event": "checkpoint_preparing", "stage": "patch"}
+{"at": "2026-12-22T18:38:49.311+00:00", "case": "10-wrong-metadata-key", "pid": 19906, "event": "checkpoint_saved", "stage": "patch", "model_steps": 4, "tool_calls": 6, "candidate_sha256": "e917f043ea2446f1ffb424faa3628db20bc2286b8b64ace0efef89c26ea8ce10"}
+{"at": "2026-12-22T18:38:49.311+00:00", "case": "10-wrong-metadata-key", "pid": 19906, "event": "verifying_saved_patch", "candidate_sha256": "e917f043ea2446f1ffb424faa3628db20bc2286b8b64ace0efef89c26ea8ce10"}
+{"at": "2026-12-22T18:38:54.632+00:00", "case": "10-wrong-metadata-key", "pid": 19906, "event": "checkpoint_preparing", "stage": "verification"}
+{"at": "2026-12-22T18:38:54.634+00:00", "case": "10-wrong-metadata-key", "pid": 19906, "event": "checkpoint_saved", "stage": "verification", "omega_run_id": "run_2b35850b-18e8-41ba-b5cb-86df7a090a08", "status": "pass", "candidate_sha256": "e917f043ea2446f1ffb424faa3628db20bc2286b8b64ace0efef89c26ea8ce10"}
+{"at": "2026-12-22T18:38:54.634+00:00", "case": "10-wrong-metadata-key", "pid": 19906, "event": "verdict", "status": "pass", "baseline_failed": ["app.success"], "patched_report": "patched.json", "patch": "patch.diff"}
+{"at": "2026-12-22T18:38:54.635+00:00", "case": "10-wrong-metadata-key", "event": "finished", "status": "solved"}
+{"at": "2026-12-22T18:38:54.635+00:00", "case": "11-crash-on-redelivery", "event": "claimed", "attempt": 1}
+{"at": "2026-12-22T18:38:54.638+00:00", "case": "11-crash-on-redelivery", "pid": 19906, "event": "started", "scenario": "crash-on-redelivery", "next_stage": "baseline", "completed": []}
+{"at": "2026-12-22T18:38:56.011+00:00", "case": "11-crash-on-redelivery", "pid": 19906, "event": "checkpoint_preparing", "stage": "baseline"}
+{"at": "2026-12-22T18:38:56.011+00:00", "case": "11-crash-on-redelivery", "pid": 19906, "event": "checkpoint_saved", "stage": "baseline", "failed_checks": ["app.duplicate"], "evidence_sha256": "f7ea5301e49ccd45479a684f4758e384592dd357e436eb7087693182ce756c69"}
+{"at": "2026-12-22T18:39:11.836+00:00", "case": "11-crash-on-redelivery", "pid": 19906, "event": "checkpoint_preparing", "stage": "investigation"}
+{"at": "2026-12-22T18:39:11.837+00:00", "case": "11-crash-on-redelivery", "pid": 19906, "event": "checkpoint_saved", "stage": "investigation", "omega_run_id": "run_75c1befc-dae9-47a5-b0a8-6d031a68a545"}
+{"at": "2026-12-22T18:39:37.198+00:00", "case": "11-crash-on-redelivery", "pid": 19906, "event": "checkpoint_preparing", "stage": "patch"}
+{"at": "2026-12-22T18:39:37.199+00:00", "case": "11-crash-on-redelivery", "pid": 19906, "event": "checkpoint_saved", "stage": "patch", "model_steps": 3, "tool_calls": 5, "candidate_sha256": "ca1c33cc0b501b49252eb2389c6a04eb71f6ad3c0edff8e8c4172f24f2d371d3"}
+{"at": "2026-12-22T18:39:37.199+00:00", "case": "11-crash-on-redelivery", "pid": 19906, "event": "verifying_saved_patch", "candidate_sha256": "ca1c33cc0b501b49252eb2389c6a04eb71f6ad3c0edff8e8c4172f24f2d371d3"}
+{"at": "2026-12-22T18:39:42.330+00:00", "case": "11-crash-on-redelivery", "pid": 19906, "event": "checkpoint_preparing", "stage": "verification"}
+{"at": "2026-12-22T18:39:42.331+00:00", "case": "11-crash-on-redelivery", "pid": 19906, "event": "checkpoint_saved", "stage": "verification", "omega_run_id": "run_f2d2ee7d-80f9-48a4-bfb7-d3fe6de5f669", "status": "pass", "candidate_sha256": "ca1c33cc0b501b49252eb2389c6a04eb71f6ad3c0edff8e8c4172f24f2d371d3"}
+{"at": "2026-12-22T18:39:42.331+00:00", "case": "11-crash-on-redelivery", "pid": 19906, "event": "verdict", "status": "pass", "baseline_failed": ["app.duplicate"], "patched_report": "patched.json", "patch": "patch.diff"}
+{"at": "2026-12-22T18:39:42.333+00:00", "case": "11-crash-on-redelivery", "event": "finished", "status": "solved"}
+{"at": "2026-12-22T18:44:51.372+00:00", "case": null, "event": "worker_stopped", "pid": 19906}
+{"at": "2026-12-22T18:44:51.384+00:00", "case": null, "event": "report_written", "path": "evidence/unattended/20261222T182451Z-rehearsal/morning-report.md"}

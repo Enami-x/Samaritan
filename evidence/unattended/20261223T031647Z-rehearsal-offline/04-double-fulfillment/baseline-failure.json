@@ -1,0 +1,20 @@
+[
+  {
+    "check": "app.duplicate",
+    "passed": false,
+    "observed": {
+      "order_count": 2,
+      "order": [
+        "pi_offline_samaritan-candidate-success-97ba5493434249d1a4cc0942ae034476",
+        1250,
+        "usd",
+        "paid"
+      ],
+      "fulfillment_count": 2,
+      "fulfillment_events": [
+        "evt_offline_samaritan-candidate-success-97ba5493434249d1a4cc0942ae034476",
+        "evt_offline_samaritan-candidate-success-97ba5493434249d1a4cc0942ae034476"
+      ]
+    }
+  }
+]

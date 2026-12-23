@@ -1,0 +1,13 @@
+{"at": "2026-12-22T19:40:25.200+00:00", "case": "05-fulfills-declined", "pid": 22773, "event": "started", "scenario": "fulfills-declined", "provider": "stripe", "next_stage": "baseline", "completed": []}
+{"at": "2026-12-22T19:40:32.523+00:00", "case": "05-fulfills-declined", "pid": 22773, "event": "checkpoint_preparing", "stage": "baseline"}
+{"at": "2026-12-22T19:40:32.524+00:00", "case": "05-fulfills-declined", "pid": 22773, "event": "checkpoint_saved", "stage": "baseline", "failed_checks": ["app.decline", "app.rejects_invalid_events"], "evidence_sha256": "03ba53fa0cdbb8c971c2bd8a284f3d129893b7abf6b9ff37e9bd39e1a304e2cc"}
+{"at": "2026-12-22T19:40:49.505+00:00", "case": "05-fulfills-declined", "pid": 22773, "event": "checkpoint_preparing", "stage": "investigation"}
+{"at": "2026-12-22T19:40:49.505+00:00", "case": "05-fulfills-declined", "pid": 22773, "event": "checkpoint_saved", "stage": "investigation", "omega_run_id": "run_e96b11a6-4954-416c-a7d9-5a9feb3a5e7b"}
+{"at": "2026-12-22T19:41:17.438+00:00", "case": "05-fulfills-declined", "pid": 22773, "event": "checkpoint_preparing", "stage": "patch"}
+{"at": "2026-12-22T19:41:17.438+00:00", "case": "05-fulfills-declined", "pid": 22773, "event": "checkpoint_saved", "stage": "patch", "model_steps": 3, "tool_calls": 3, "candidate_sha256": "1b3beb187683f81e470541112321176d0b22b5dcb3ebd745e30d1e08b45a4eff"}
+{"at": "2026-12-22T19:41:17.438+00:00", "case": "05-fulfills-declined", "pid": 22773, "event": "verifying_saved_patch", "candidate_sha256": "1b3beb187683f81e470541112321176d0b22b5dcb3ebd745e30d1e08b45a4eff"}
+{"at": "2026-12-22T19:41:21.303+00:00", "case": "05-fulfills-declined", "pid": 22773, "event": "checkpoint_preparing", "stage": "verification"}
+{"at": "2026-12-22T19:41:21.304+00:00", "case": "05-fulfills-declined", "pid": 22773, "event": "checkpoint_saved", "stage": "verification", "omega_run_id": "run_070cd58b-6f43-4d57-854c-180074ed27a3", "status": "pass", "candidate_sha256": "1b3beb187683f81e470541112321176d0b22b5dcb3ebd745e30d1e08b45a4eff"}
+{"at": "2026-12-22T19:41:31.644+00:00", "case": "05-fulfills-declined", "pid": 22773, "event": "checkpoint_preparing", "stage": "sandbox"}
+{"at": "2026-12-22T19:41:31.645+00:00", "case": "05-fulfills-declined", "pid": 22773, "event": "checkpoint_saved", "stage": "sandbox", "status": "pass", "candidate_sha256": "1b3beb187683f81e470541112321176d0b22b5dcb3ebd745e30d1e08b45a4eff"}
+{"at": "2026-12-22T19:41:31.645+00:00", "case": "05-fulfills-declined", "pid": 22773, "event": "verdict", "status": "pass", "provider": "stripe", "baseline_failed": ["app.decline", "app.rejects_invalid_events"], "patched_report": "patched.json", "patch": "patch.diff"}

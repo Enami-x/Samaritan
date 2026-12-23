@@ -1,0 +1,11 @@
+{"at": "2026-12-22T18:38:54.638+00:00", "case": "11-crash-on-redelivery", "pid": 19906, "event": "started", "scenario": "crash-on-redelivery", "next_stage": "baseline", "completed": []}
+{"at": "2026-12-22T18:38:56.011+00:00", "case": "11-crash-on-redelivery", "pid": 19906, "event": "checkpoint_preparing", "stage": "baseline"}
+{"at": "2026-12-22T18:38:56.011+00:00", "case": "11-crash-on-redelivery", "pid": 19906, "event": "checkpoint_saved", "stage": "baseline", "failed_checks": ["app.duplicate"], "evidence_sha256": "f7ea5301e49ccd45479a684f4758e384592dd357e436eb7087693182ce756c69"}
+{"at": "2026-12-22T18:39:11.836+00:00", "case": "11-crash-on-redelivery", "pid": 19906, "event": "checkpoint_preparing", "stage": "investigation"}
+{"at": "2026-12-22T18:39:11.837+00:00", "case": "11-crash-on-redelivery", "pid": 19906, "event": "checkpoint_saved", "stage": "investigation", "omega_run_id": "run_75c1befc-dae9-47a5-b0a8-6d031a68a545"}
+{"at": "2026-12-22T18:39:37.198+00:00", "case": "11-crash-on-redelivery", "pid": 19906, "event": "checkpoint_preparing", "stage": "patch"}
+{"at": "2026-12-22T18:39:37.199+00:00", "case": "11-crash-on-redelivery", "pid": 19906, "event": "checkpoint_saved", "stage": "patch", "model_steps": 3, "tool_calls": 5, "candidate_sha256": "ca1c33cc0b501b49252eb2389c6a04eb71f6ad3c0edff8e8c4172f24f2d371d3"}
+{"at": "2026-12-22T18:39:37.199+00:00", "case": "11-crash-on-redelivery", "pid": 19906, "event": "verifying_saved_patch", "candidate_sha256": "ca1c33cc0b501b49252eb2389c6a04eb71f6ad3c0edff8e8c4172f24f2d371d3"}
+{"at": "2026-12-22T18:39:42.330+00:00", "case": "11-crash-on-redelivery", "pid": 19906, "event": "checkpoint_preparing", "stage": "verification"}
+{"at": "2026-12-22T18:39:42.331+00:00", "case": "11-crash-on-redelivery", "pid": 19906, "event": "checkpoint_saved", "stage": "verification", "omega_run_id": "run_f2d2ee7d-80f9-48a4-bfb7-d3fe6de5f669", "status": "pass", "candidate_sha256": "ca1c33cc0b501b49252eb2389c6a04eb71f6ad3c0edff8e8c4172f24f2d371d3"}
+{"at": "2026-12-22T18:39:42.331+00:00", "case": "11-crash-on-redelivery", "pid": 19906, "event": "verdict", "status": "pass", "baseline_failed": ["app.duplicate"], "patched_report": "patched.json", "patch": "patch.diff"}

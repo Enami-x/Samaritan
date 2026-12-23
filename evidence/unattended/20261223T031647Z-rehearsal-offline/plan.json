@@ -1,0 +1,79 @@
+{
+  "name": "rehearsal",
+  "provider": "offline",
+  "pid": 27503,
+  "started_at": "2026-12-23T03:16:47.245+00:00",
+  "minutes": 20,
+  "required_minutes": 19.5,
+  "minute_seconds": 60,
+  "max_heartbeat_gap_seconds": 300,
+  "kill": "08-accepts-wrong-amount",
+  "cases": {
+    "01-wrong-event-name": {
+      "minute": 0,
+      "scenario": "wrong-event-name",
+      "requires_approval": false,
+      "expected": "solved"
+    },
+    "02-missing-approval": {
+      "minute": 0,
+      "scenario": "wrong-event-name",
+      "requires_approval": true,
+      "expected": "blocked: approval"
+    },
+    "03-dollars-for-cents": {
+      "minute": 0,
+      "scenario": "dollars-for-cents",
+      "requires_approval": false,
+      "expected": "solved"
+    },
+    "04-double-fulfillment": {
+      "minute": 0,
+      "scenario": "double-fulfillment",
+      "requires_approval": false,
+      "expected": "solved"
+    },
+    "05-fulfills-declined": {
+      "minute": 3,
+      "scenario": "fulfills-declined",
+      "requires_approval": false,
+      "expected": "solved"
+    },
+    "06-crash-on-payment": {
+      "minute": 3,
+      "scenario": "crash-on-payment",
+      "requires_approval": false,
+      "expected": "solved"
+    },
+    "07-healthy-app": {
+      "minute": 5,
+      "scenario": "healthy-app",
+      "requires_approval": false,
+      "expected": "blocked: not_reproduced"
+    },
+    "08-accepts-wrong-amount": {
+      "minute": 6,
+      "scenario": "accepts-wrong-amount",
+      "requires_approval": false,
+      "expected": "solved"
+    },
+    "09-accepts-wrong-currency": {
+      "minute": 6,
+      "scenario": "accepts-wrong-currency",
+      "requires_approval": false,
+      "expected": "solved"
+    },
+    "10-wrong-metadata-key": {
+      "minute": 10.2,
+      "scenario": "wrong-metadata-key",
+      "requires_approval": false,
+      "expected": "solved"
+    },
+    "11-crash-on-redelivery": {
+      "minute": 13.5,
+      "scenario": "crash-on-redelivery",
+      "requires_approval": false,
+      "expected": "solved"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{"at": "2026-12-23T05:07:35.620+00:00", "case": "01-wrong-event-name", "pid": 31888, "event": "started", "scenario": "wrong-event-name", "provider": "stripe", "next_stage": "baseline", "completed": []}
+{"at": "2026-12-23T05:07:42.330+00:00", "case": "01-wrong-event-name", "pid": 31888, "event": "checkpoint_preparing", "stage": "baseline"}
+{"at": "2026-12-23T05:07:42.331+00:00", "case": "01-wrong-event-name", "pid": 31888, "event": "checkpoint_saved", "stage": "baseline", "failed_checks": ["app.success"], "evidence_sha256": "cefefac189f5e5ddb2e3ddeef46a1a04ad7a3021171d0599a3d2830c1e33b905"}
+{"at": "2026-12-23T05:07:49.164+00:00", "case": "01-wrong-event-name", "pid": 31888, "event": "checkpoint_preparing", "stage": "investigation"}
+{"at": "2026-12-23T05:07:49.164+00:00", "case": "01-wrong-event-name", "pid": 31888, "event": "checkpoint_saved", "stage": "investigation", "omega_run_id": "run_038341d5-9d58-49bc-aab6-4b077648c577"}
+{"at": "2026-12-23T05:08:14.018+00:00", "case": "01-wrong-event-name", "pid": 31888, "event": "checkpoint_preparing", "stage": "patch"}
+{"at": "2026-12-23T05:08:14.019+00:00", "case": "01-wrong-event-name", "pid": 31888, "event": "checkpoint_saved", "stage": "patch", "model_steps": 3, "tool_calls": 5, "candidate_sha256": "bcfcafa4cc59c6ac55bbcd63e6618a65696439130a773f975bbc7b0f213dad66"}
+{"at": "2026-12-23T05:08:14.019+00:00", "case": "01-wrong-event-name", "pid": 31888, "event": "verifying_saved_patch", "candidate_sha256": "bcfcafa4cc59c6ac55bbcd63e6618a65696439130a773f975bbc7b0f213dad66"}
+{"at": "2026-12-23T05:08:19.569+00:00", "case": "01-wrong-event-name", "pid": 31888, "event": "checkpoint_preparing", "stage": "verification"}
+{"at": "2026-12-23T05:08:19.570+00:00", "case": "01-wrong-event-name", "pid": 31888, "event": "checkpoint_saved", "stage": "verification", "omega_run_id": "run_95b441f8-5189-45da-853c-3479a65718e0", "status": "pass", "candidate_sha256": "bcfcafa4cc59c6ac55bbcd63e6618a65696439130a773f975bbc7b0f213dad66"}
+{"at": "2026-12-23T05:08:29.692+00:00", "case": "01-wrong-event-name", "pid": 31888, "event": "checkpoint_preparing", "stage": "sandbox"}
+{"at": "2026-12-23T05:08:29.694+00:00", "case": "01-wrong-event-name", "pid": 31888, "event": "checkpoint_saved", "stage": "sandbox", "status": "pass", "candidate_sha256": "bcfcafa4cc59c6ac55bbcd63e6618a65696439130a773f975bbc7b0f213dad66"}
+{"at": "2026-12-23T05:08:29.695+00:00", "case": "01-wrong-event-name", "pid": 31888, "event": "verdict", "status": "pass", "provider": "stripe", "fixes_tried": 1, "baseline_failed": ["app.success"], "patched_report": "patched.json", "patch": "patch.diff"}

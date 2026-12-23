@@ -1,0 +1,32 @@
+{
+  "case": "06-crash-on-payment",
+  "completed": {
+    "baseline": {
+      "at": "2026-12-22T18:28:49.152+00:00",
+      "failed_checks": [
+        "app.success",
+        "app.duplicate",
+        "app.rejects_invalid_events"
+      ],
+      "evidence_sha256": "53ffd690994ca4d54c696fbcb22d279a77e172558dbab6b609a5358e3b090679"
+    },
+    "investigation": {
+      "at": "2026-12-22T18:29:01.727+00:00",
+      "omega_run_id": "run_40fa7293-0904-47e0-a873-ff15d0a5d5e7"
+    },
+    "patch": {
+      "at": "2026-12-22T18:29:35.151+00:00",
+      "model_steps": 4,
+      "tool_calls": 7,
+      "candidate_sha256": "c4eaac3efc530550faf8dc9d6b55c24c7d14afe0d2682bdc20abc94ba41c7927"
+    },
+    "verification": {
+      "at": "2026-12-22T18:29:40.346+00:00",
+      "omega_run_id": "run_99d259ca-3a75-46fe-b2ee-5241fabd4dbf",
+      "status": "pass",
+      "candidate_sha256": "c4eaac3efc530550faf8dc9d6b55c24c7d14afe0d2682bdc20abc94ba41c7927"
+    }
+  },
+  "scenario": "crash-on-payment",
+  "contract_sha256": "9d05a73a4eed307ec3ae77c6726a7aba5079aa26181a3f5d73f835f26d5bd11f"
+}

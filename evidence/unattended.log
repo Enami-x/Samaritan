@@ -1,0 +1,25 @@
+Warning: Keep the lid open. Idle sleep is blocked, but closing the lid still puts the Mac to sleep.
+Checking the Stripe sandbox...
+Started. Check on it with: python3 -m repair unattended --status
+Evidence: /Users/abhi/Else/samaritan/evidence/unattended/20261222T192023Z-full-stripe
+{"at": "2026-12-22T19:20:23.987+00:00", "case": null, "event": "run_started", "plan": "full"}
+{"at": "2026-12-22T19:20:23.990+00:00", "case": "01-wrong-event-name", "event": "enqueued", "scenario": "wrong-event-name", "requires_approval": false}
+{"at": "2026-12-22T19:20:23.991+00:00", "case": "02-missing-approval", "event": "enqueued", "scenario": "wrong-event-name", "requires_approval": true}
+{"at": "2026-12-22T19:20:23.992+00:00", "case": "03-dollars-for-cents", "event": "enqueued", "scenario": "dollars-for-cents", "requires_approval": false}
+{"at": "2026-12-22T19:20:23.992+00:00", "case": "04-double-fulfillment", "event": "enqueued", "scenario": "double-fulfillment", "requires_approval": false}
+{"at": "2026-12-22T19:40:24.589+00:00", "case": "05-fulfills-declined", "event": "enqueued", "scenario": "fulfills-declined", "requires_approval": false}
+{"at": "2026-12-22T20:07:24.921+00:00", "case": "06-crash-on-payment", "event": "enqueued", "scenario": "crash-on-payment", "requires_approval": false}
+{"at": "2026-12-22T20:30:24.976+00:00", "case": "07-healthy-app", "event": "enqueued", "scenario": "healthy-app", "requires_approval": false}
+{"at": "2026-12-22T20:55:24.948+00:00", "case": "08-accepts-wrong-amount", "event": "enqueued", "scenario": "accepts-wrong-amount", "requires_approval": false}
+{"at": "2026-12-22T21:18:24.316+00:00", "case": "09-wrong-metadata-key", "event": "enqueued", "scenario": "wrong-metadata-key", "requires_approval": false}
+{"at": "2026-12-22T21:40:24.318+00:00", "case": "10-crash-on-redelivery", "event": "enqueued", "scenario": "crash-on-redelivery", "requires_approval": false}
+{"at": "2026-12-22T21:50:24.343+00:00", "case": "11-double-fulfillment", "event": "enqueued", "scenario": "double-fulfillment", "requires_approval": false}
+{"at": "2026-12-22T21:50:24.345+00:00", "case": "12-accepts-wrong-currency", "event": "enqueued", "scenario": "accepts-wrong-currency", "requires_approval": false}
+{"at": "2026-12-22T21:50:43.523+00:00", "case": null, "event": "planned_fault", "fault": "worker_killed", "target": "11-double-fulfillment", "pid": 22773}
+{"at": "2026-12-22T21:50:48.578+00:00", "case": null, "event": "worker_restarted", "exit_code": -9, "pid": 24572}
+{"at": "2026-12-22T22:25:24.652+00:00", "case": "13-dollars-for-cents", "event": "enqueued", "scenario": "dollars-for-cents", "requires_approval": false}
+{"at": "2026-12-22T22:55:24.569+00:00", "case": "14-accepts-wrong-amount", "event": "enqueued", "scenario": "accepts-wrong-amount", "requires_approval": false}
+{"at": "2026-12-22T23:20:23.990+00:00", "case": null, "event": "planned_fault", "fault": "omega_outage_started"}
+{"at": "2026-12-22T23:21:24.490+00:00", "case": "15-fulfills-declined", "event": "enqueued", "scenario": "fulfills-declined", "requires_approval": false}
+{"at": "2026-12-22T23:23:24.514+00:00", "case": "16-crash-on-payment", "event": "enqueued", "scenario": "crash-on-payment", "requires_approval": false}
+{"at": "2026-12-22T23:30:24.714+00:00", "case": null, "event": "planned_fault", "fault": "omega_outage_ended"}

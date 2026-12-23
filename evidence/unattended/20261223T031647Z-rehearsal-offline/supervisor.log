@@ -1,0 +1,18 @@
+{"at": "2026-12-23T03:16:47.250+00:00", "case": null, "event": "run_started", "plan": "rehearsal"}
+{"at": "2026-12-23T03:16:47.253+00:00", "case": "01-wrong-event-name", "event": "enqueued", "scenario": "wrong-event-name", "requires_approval": false}
+{"at": "2026-12-23T03:16:47.253+00:00", "case": "02-missing-approval", "event": "enqueued", "scenario": "wrong-event-name", "requires_approval": true}
+{"at": "2026-12-23T03:16:47.254+00:00", "case": "03-dollars-for-cents", "event": "enqueued", "scenario": "dollars-for-cents", "requires_approval": false}
+{"at": "2026-12-23T03:16:47.255+00:00", "case": "04-double-fulfillment", "event": "enqueued", "scenario": "double-fulfillment", "requires_approval": false}
+{"at": "2026-12-23T03:19:47.537+00:00", "case": "05-fulfills-declined", "event": "enqueued", "scenario": "fulfills-declined", "requires_approval": false}
+{"at": "2026-12-23T03:19:47.539+00:00", "case": "06-crash-on-payment", "event": "enqueued", "scenario": "crash-on-payment", "requires_approval": false}
+{"at": "2026-12-23T03:21:47.799+00:00", "case": "07-healthy-app", "event": "enqueued", "scenario": "healthy-app", "requires_approval": false}
+{"at": "2026-12-23T03:22:47.934+00:00", "case": "08-accepts-wrong-amount", "event": "enqueued", "scenario": "accepts-wrong-amount", "requires_approval": false}
+{"at": "2026-12-23T03:22:47.936+00:00", "case": "09-accepts-wrong-currency", "event": "enqueued", "scenario": "accepts-wrong-currency", "requires_approval": false}
+{"at": "2026-12-23T03:23:06.991+00:00", "case": null, "event": "planned_fault", "fault": "worker_killed", "target": "08-accepts-wrong-amount", "pid": 27505}
+{"at": "2026-12-23T03:23:12.008+00:00", "case": null, "event": "worker_restarted", "exit_code": -9, "pid": 28379}
+{"at": "2026-12-23T03:26:47.492+00:00", "case": null, "event": "planned_fault", "fault": "omega_outage_started"}
+{"at": "2026-12-23T03:26:59.526+00:00", "case": "10-wrong-metadata-key", "event": "enqueued", "scenario": "wrong-metadata-key", "requires_approval": false}
+{"at": "2026-12-23T03:28:47.768+00:00", "case": null, "event": "planned_fault", "fault": "omega_outage_ended"}
+{"at": "2026-12-23T03:30:17.981+00:00", "case": "11-crash-on-redelivery", "event": "enqueued", "scenario": "crash-on-redelivery", "requires_approval": false}
+{"at": "2026-12-23T03:36:47.897+00:00", "case": null, "event": "run_finished", "early": false}
+{"at": "2026-12-23T03:36:47.903+00:00", "event": "run_report", "passed": true, "path": "/Users/abhi/Else/samaritan/evidence/unattended/20261223T031647Z-rehearsal-offline/report.md"}

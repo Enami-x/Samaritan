@@ -1,0 +1,12 @@
+{"at": "2026-12-22T18:30:51.872+00:00", "case": "08-accepts-wrong-amount", "pid": 19323, "event": "started", "scenario": "accepts-wrong-amount", "next_stage": "baseline", "completed": []}
+{"at": "2026-12-22T18:30:53.261+00:00", "case": "08-accepts-wrong-amount", "pid": 19323, "event": "checkpoint_preparing", "stage": "baseline"}
+{"at": "2026-12-22T18:30:53.261+00:00", "case": "08-accepts-wrong-amount", "pid": 19323, "event": "checkpoint_saved", "stage": "baseline", "failed_checks": ["app.rejects_invalid_events"], "evidence_sha256": "e52143d7490019664f437e65fba2329076d52a058f41ac79bd6cf7274a7b344a"}
+{"at": "2026-12-22T18:31:06.502+00:00", "case": "08-accepts-wrong-amount", "pid": 19323, "event": "checkpoint_preparing", "stage": "investigation"}
+{"at": "2026-12-22T18:31:06.503+00:00", "case": "08-accepts-wrong-amount", "pid": 19323, "event": "checkpoint_saved", "stage": "investigation", "omega_run_id": "run_e6835bfb-9cc2-4248-95b3-d82f96b4ced8"}
+{"at": "2026-12-22T18:31:12.050+00:00", "case": "08-accepts-wrong-amount", "pid": 19906, "event": "resumed", "scenario": "accepts-wrong-amount", "next_stage": "patch", "completed": ["baseline", "investigation"]}
+{"at": "2026-12-22T18:31:41.988+00:00", "case": "08-accepts-wrong-amount", "pid": 19906, "event": "checkpoint_preparing", "stage": "patch"}
+{"at": "2026-12-22T18:31:41.989+00:00", "case": "08-accepts-wrong-amount", "pid": 19906, "event": "checkpoint_saved", "stage": "patch", "model_steps": 3, "tool_calls": 5, "candidate_sha256": "72528ac1f3fd6501aa7b2c1f97387267eaf281fc0af83786330fb93f3f9a4eaf"}
+{"at": "2026-12-22T18:31:41.989+00:00", "case": "08-accepts-wrong-amount", "pid": 19906, "event": "verifying_saved_patch", "candidate_sha256": "72528ac1f3fd6501aa7b2c1f97387267eaf281fc0af83786330fb93f3f9a4eaf"}
+{"at": "2026-12-22T18:31:47.828+00:00", "case": "08-accepts-wrong-amount", "pid": 19906, "event": "checkpoint_preparing", "stage": "verification"}
+{"at": "2026-12-22T18:31:47.829+00:00", "case": "08-accepts-wrong-amount", "pid": 19906, "event": "checkpoint_saved", "stage": "verification", "omega_run_id": "run_e6c40818-2d37-46db-aa86-5150a7910a07", "status": "pass", "candidate_sha256": "72528ac1f3fd6501aa7b2c1f97387267eaf281fc0af83786330fb93f3f9a4eaf"}
+{"at": "2026-12-22T18:31:47.829+00:00", "case": "08-accepts-wrong-amount", "pid": 19906, "event": "verdict", "status": "pass", "baseline_failed": ["app.rejects_invalid_events"], "patched_report": "patched.json", "patch": "patch.diff"}

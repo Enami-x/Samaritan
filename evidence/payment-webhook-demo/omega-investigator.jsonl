@@ -1,0 +1,89 @@
+{"protocol":"omega-events/v1","type":"run.started","at":"2026-12-22T16:29:48.734Z","run_id":"run_368d4c89-808d-4e43-9b00-f6dafe6a38b2","trace_id":"trace_6f81a754-a45e-4a72-8aed-85730166b636"}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:50.094Z","text":"Repair "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:50.099Z","text":"`webhook.py` "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:50.103Z","text":"event "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:50.110Z","text":"dispatch.\n\n"}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:50.113Z","text":"- "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:50.280Z","text":"Likely "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:50.306Z","text":"cause: "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:50.318Z","text":"it "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:50.324Z","text":"listens "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:50.329Z","text":"for "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:50.555Z","text":"`payment_intent.success`, "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:50.558Z","text":"but "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:50.561Z","text":"Stripe "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:50.564Z","text":"sends "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:50.566Z","text":"successful "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:50.809Z","text":"PaymentIntent "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:50.811Z","text":"events "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:50.814Z","text":"as "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:50.817Z","text":"`payment_intent.succeeded`. "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:50.997Z","text":"As "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:51.002Z","text":"a "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:51.004Z","text":"result, "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:51.170Z","text":"`fulfill(event)` "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:51.173Z","text":"is "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:51.175Z","text":"never "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:51.178Z","text":"called "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:51.180Z","text":"and "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:51.183Z","text":"the "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:51.271Z","text":"matching "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:51.275Z","text":"order "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:51.277Z","text":"remains "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:51.578Z","text":"`pending`.\n"}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:51.581Z","text":"- "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:51.584Z","text":"Smallest "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:51.588Z","text":"fix: "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:51.590Z","text":"change "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:51.592Z","text":"the "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:51.698Z","text":"success "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:51.701Z","text":"condition "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:51.703Z","text":"to:\n"}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:51.705Z","text":" "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:51.707Z","text":" "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:51.710Z","text":"```python\n"}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:51.712Z","text":" "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:51.893Z","text":" "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:51.896Z","text":"if "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:51.899Z","text":"event[\"type\"] "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:51.901Z","text":"== "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:52.193Z","text":"\"payment_intent.succeeded\":\n"}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:52.196Z","text":"     "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:52.198Z","text":" "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:52.250Z","text":"fulfill(event)\n"}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:52.253Z","text":" "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:52.255Z","text":" ```\n"}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:52.258Z","text":"- "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:52.260Z","text":"Preserve "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:52.264Z","text":"behavior: "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:52.266Z","text":"only "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:52.268Z","text":"invoke "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:52.411Z","text":"fulfillment "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:52.414Z","text":"for "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:52.417Z","text":"successful "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:52.601Z","text":"PaymentIntent "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:52.604Z","text":"events. "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:52.606Z","text":"Do "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:52.608Z","text":"not "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:52.610Z","text":"add "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:52.690Z","text":"payment/order "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:52.694Z","text":"validation "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:52.696Z","text":"or "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:52.698Z","text":"duplicate-event "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:52.700Z","text":"handling "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:52.845Z","text":"here; "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:52.848Z","text":"`fulfill(event)` "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:52.850Z","text":"already "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:52.852Z","text":"owns "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:53.161Z","text":"validation, "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:53.164Z","text":"transactionality, "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:53.166Z","text":"and "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:53.169Z","text":"idempotency. "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:53.171Z","text":"Ignore "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:53.173Z","text":"failure "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:53.175Z","text":"and "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:53.221Z","text":"unrelated "}
+{"protocol":"omega-events/v1","type":"model.delta","at":"2026-12-22T16:29:53.306Z","text":"events."}
+{"protocol":"omega-events/v1","type":"model.completed","at":"2026-12-22T16:29:53.307Z"}
+{"protocol":"omega-events/v1","type":"turn.completed","at":"2026-12-22T16:29:53.311Z","usage":{"inputTokens":418,"outputTokens":145,"totalTokens":563}}
+{"protocol":"omega-events/v1","type":"run.finished","at":"2026-12-22T16:29:53.315Z","status":"completed","output":"Repair `webhook.py` event dispatch.\n\n- Likely cause: it listens for `payment_intent.success`, but Stripe sends successful PaymentIntent events as `payment_intent.succeeded`. As a result, `fulfill(event)` is never called and the matching order remains `pending`.\n- Smallest fix: change the success condition to:\n  ```python\n  if event[\"type\"] == \"payment_intent.succeeded\":\n      fulfill(event)\n  ```\n- Preserve behavior: only invoke fulfillment for successful PaymentIntent events. Do not add payment/order validation or duplicate-event handling here; `fulfill(event)` already owns validation, transactionality, and idempotency. Ignore failure and unrelated events."}

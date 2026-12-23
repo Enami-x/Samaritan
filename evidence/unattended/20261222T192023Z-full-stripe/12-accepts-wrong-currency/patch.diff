@@ -1,0 +1,20 @@
+--- a/order_app.py
++++ b/order_app.py
+@@ -25,14 +25,15 @@
+ 
+ def fulfill(db, event):
+     intent = event["data"]["object"]
+-    if event["livemode"] is not False or intent["status"] != "succeeded":
++    if event["livemode"] is not True or intent["status"] != "succeeded":
+         return
+     order_id = intent["metadata"]["order_id"]
+     updated = db.execute(
+         """UPDATE orders SET state = 'paid'
+            WHERE id = ? AND intent = ? AND amount = ?
++           AND currency = ?
+            AND state = 'pending'""",
+-        (order_id, intent["id"], intent["amount_received"]),
++        (order_id, intent["id"], intent["amount_received"], intent["currency"]),
+     ).rowcount
+     if updated:
+         db.execute("INSERT INTO fulfillments VALUES (?, ?)", (order_id, event["id"]))

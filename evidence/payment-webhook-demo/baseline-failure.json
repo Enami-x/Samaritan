@@ -1,0 +1,16 @@
+{
+  "check": "app.success",
+  "passed": false,
+  "observed": {
+    "delivered_event": "evt_offline_samaritan-broken-success-600b08f5777d4ad48076a4f9cf1d1eba",
+    "order_count": 2,
+    "order": [
+      "pi_offline_samaritan-broken-success-600b08f5777d4ad48076a4f9cf1d1eba",
+      1250,
+      "usd",
+      "pending"
+    ],
+    "fulfillment_count": 0,
+    "fulfillment_events": []
+  }
+}

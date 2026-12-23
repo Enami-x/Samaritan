@@ -1,0 +1,11 @@
+{"at": "2026-12-22T18:27:52.744+00:00", "case": "05-fulfills-declined", "pid": 19323, "event": "started", "scenario": "fulfills-declined", "next_stage": "baseline", "completed": []}
+{"at": "2026-12-22T18:27:54.122+00:00", "case": "05-fulfills-declined", "pid": 19323, "event": "checkpoint_preparing", "stage": "baseline"}
+{"at": "2026-12-22T18:27:54.123+00:00", "case": "05-fulfills-declined", "pid": 19323, "event": "checkpoint_saved", "stage": "baseline", "failed_checks": ["app.decline", "app.rejects_invalid_events"], "evidence_sha256": "2d38e7cf8d1892f908285c38497ab51374112a68d0f1212b8c3749f1dc9e1dab"}
+{"at": "2026-12-22T18:28:11.790+00:00", "case": "05-fulfills-declined", "pid": 19323, "event": "checkpoint_preparing", "stage": "investigation"}
+{"at": "2026-12-22T18:28:11.791+00:00", "case": "05-fulfills-declined", "pid": 19323, "event": "checkpoint_saved", "stage": "investigation", "omega_run_id": "run_5c2686fd-089b-4ccf-8d21-05ad17b5206c"}
+{"at": "2026-12-22T18:28:41.627+00:00", "case": "05-fulfills-declined", "pid": 19323, "event": "checkpoint_preparing", "stage": "patch"}
+{"at": "2026-12-22T18:28:41.628+00:00", "case": "05-fulfills-declined", "pid": 19323, "event": "checkpoint_saved", "stage": "patch", "model_steps": 3, "tool_calls": 5, "candidate_sha256": "a80695f030f7044979e781fdb69d819cd3ee6e0e8565f7e29f71caf3eae41345"}
+{"at": "2026-12-22T18:28:41.628+00:00", "case": "05-fulfills-declined", "pid": 19323, "event": "verifying_saved_patch", "candidate_sha256": "a80695f030f7044979e781fdb69d819cd3ee6e0e8565f7e29f71caf3eae41345"}
+{"at": "2026-12-22T18:28:47.774+00:00", "case": "05-fulfills-declined", "pid": 19323, "event": "checkpoint_preparing", "stage": "verification"}
+{"at": "2026-12-22T18:28:47.774+00:00", "case": "05-fulfills-declined", "pid": 19323, "event": "checkpoint_saved", "stage": "verification", "omega_run_id": "run_d6a83ccd-5602-454b-83f8-49e69d2fd5f3", "status": "pass", "candidate_sha256": "a80695f030f7044979e781fdb69d819cd3ee6e0e8565f7e29f71caf3eae41345"}
+{"at": "2026-12-22T18:28:47.775+00:00", "case": "05-fulfills-declined", "pid": 19323, "event": "verdict", "status": "pass", "baseline_failed": ["app.decline", "app.rejects_invalid_events"], "patched_report": "patched.json", "patch": "patch.diff"}

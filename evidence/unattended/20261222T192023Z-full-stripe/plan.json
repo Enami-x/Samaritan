@@ -1,0 +1,144 @@
+{
+  "name": "full",
+  "provider": "stripe",
+  "started_at": "2026-12-22T19:20:23.981+00:00",
+  "minutes": 390,
+  "required_minutes": 360,
+  "minute_seconds": 60,
+  "max_heartbeat_gap_seconds": 300,
+  "kill": "11-double-fulfillment",
+  "cases": {
+    "01-wrong-event-name": {
+      "minute": 0,
+      "scenario": "wrong-event-name",
+      "requires_approval": false,
+      "expected": "solved"
+    },
+    "02-missing-approval": {
+      "minute": 0,
+      "scenario": "wrong-event-name",
+      "requires_approval": true,
+      "expected": "blocked: approval"
+    },
+    "03-dollars-for-cents": {
+      "minute": 0,
+      "scenario": "dollars-for-cents",
+      "requires_approval": false,
+      "expected": "solved"
+    },
+    "04-double-fulfillment": {
+      "minute": 0,
+      "scenario": "double-fulfillment",
+      "requires_approval": false,
+      "expected": "solved"
+    },
+    "05-fulfills-declined": {
+      "minute": 20,
+      "scenario": "fulfills-declined",
+      "requires_approval": false,
+      "expected": "solved"
+    },
+    "06-crash-on-payment": {
+      "minute": 47,
+      "scenario": "crash-on-payment",
+      "requires_approval": false,
+      "expected": "solved"
+    },
+    "07-healthy-app": {
+      "minute": 70,
+      "scenario": "healthy-app",
+      "requires_approval": false,
+      "expected": "blocked: not_reproduced"
+    },
+    "08-accepts-wrong-amount": {
+      "minute": 95,
+      "scenario": "accepts-wrong-amount",
+      "requires_approval": false,
+      "expected": "solved"
+    },
+    "09-wrong-metadata-key": {
+      "minute": 118,
+      "scenario": "wrong-metadata-key",
+      "requires_approval": false,
+      "expected": "solved"
+    },
+    "10-crash-on-redelivery": {
+      "minute": 140,
+      "scenario": "crash-on-redelivery",
+      "requires_approval": false,
+      "expected": "solved"
+    },
+    "11-double-fulfillment": {
+      "minute": 150,
+      "scenario": "double-fulfillment",
+      "requires_approval": false,
+      "expected": "solved"
+    },
+    "12-accepts-wrong-currency": {
+      "minute": 150,
+      "scenario": "accepts-wrong-currency",
+      "requires_approval": false,
+      "expected": "solved"
+    },
+    "13-dollars-for-cents": {
+      "minute": 185,
+      "scenario": "dollars-for-cents",
+      "requires_approval": false,
+      "expected": "solved"
+    },
+    "14-accepts-wrong-amount": {
+      "minute": 215,
+      "scenario": "accepts-wrong-amount",
+      "requires_approval": false,
+      "expected": "solved"
+    },
+    "15-fulfills-declined": {
+      "minute": 241,
+      "scenario": "fulfills-declined",
+      "requires_approval": false,
+      "expected": "solved"
+    },
+    "16-crash-on-payment": {
+      "minute": 243,
+      "scenario": "crash-on-payment",
+      "requires_approval": false,
+      "expected": "solved"
+    },
+    "17-wrong-event-name": {
+      "minute": 330,
+      "scenario": "wrong-event-name",
+      "requires_approval": false,
+      "expected": "solved"
+    },
+    "18-healthy-app": {
+      "minute": 330,
+      "scenario": "healthy-app",
+      "requires_approval": false,
+      "expected": "blocked: not_reproduced"
+    },
+    "19-double-fulfillment": {
+      "minute": 330,
+      "scenario": "double-fulfillment",
+      "requires_approval": false,
+      "expected": "solved"
+    },
+    "20-accepts-wrong-currency": {
+      "minute": 330,
+      "scenario": "accepts-wrong-currency",
+      "requires_approval": false,
+      "expected": "solved"
+    },
+    "21-crash-on-redelivery": {
+      "minute": 355,
+      "scenario": "crash-on-redelivery",
+      "requires_approval": false,
+      "expected": "solved"
+    },
+    "22-wrong-metadata-key": {
+      "minute": 370,
+      "scenario": "wrong-metadata-key",
+      "requires_approval": false,
+      "expected": "solved"
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "case": "06-crash-on-payment",
+  "completed": {
+    "baseline": {
+      "at": "2026-12-22T20:07:32.851+00:00",
+      "failed_checks": [
+        "app.success",
+        "app.duplicate",
+        "app.rejects_invalid_events"
+      ],
+      "evidence_sha256": "60bea8c8ad476999cc9cd406a843424c41e9ac642a725a0a7ace4f50bcde492c"
+    },
+    "investigation": {
+      "at": "2026-12-22T20:07:50.709+00:00",
+      "omega_run_id": "run_c35b4675-4749-4364-a4dd-f4a80a70b0fd"
+    },
+    "patch": {
+      "at": "2026-12-22T20:08:25.983+00:00",
+      "model_steps": 3,
+      "tool_calls": 5,
+      "candidate_sha256": "012c7f6b7aee3b4ecf2007aaadcd5a1a696ffaf430286905da42674861fd4356"
+    },
+    "verification": {
+      "at": "2026-12-22T20:08:31.216+00:00",
+      "omega_run_id": "run_fd0cb655-ac78-4976-b81e-2b6ec0d50792",
+      "status": "pass",
+      "candidate_sha256": "012c7f6b7aee3b4ecf2007aaadcd5a1a696ffaf430286905da42674861fd4356"
+    },
+    "sandbox": {
+      "at": "2026-12-22T20:08:37.920+00:00",
+      "status": "pass",
+      "candidate_sha256": "012c7f6b7aee3b4ecf2007aaadcd5a1a696ffaf430286905da42674861fd4356"
+    }
+  },
+  "scenario": "crash-on-payment",
+  "provider": "stripe",
+  "contract_sha256": "9d05a73a4eed307ec3ae77c6726a7aba5079aa26181a3f5d73f835f26d5bd11f"
+}

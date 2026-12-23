@@ -1,0 +1,2 @@
+{"at": "2026-12-23T10:38:34.060+00:00", "case": "18-healthy-app", "pid": 33855, "event": "started", "scenario": "healthy-app", "provider": "stripe", "next_stage": "baseline", "completed": []}
+{"at": "2026-12-23T10:38:41.631+00:00", "case": "18-healthy-app", "pid": 33855, "event": "blocked", "reason": "The app passed every check as supplied, so there is no failure to repair."}

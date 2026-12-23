@@ -1,0 +1,30 @@
+{
+  "case": "04-double-fulfillment",
+  "completed": {
+    "baseline": {
+      "at": "2026-12-22T18:26:05.301+00:00",
+      "failed_checks": [
+        "app.duplicate"
+      ],
+      "evidence_sha256": "d175b5e084ecf2fb27d1dd6e302ea418fdff023841255351c36a828170392c5e"
+    },
+    "investigation": {
+      "at": "2026-12-22T18:26:16.853+00:00",
+      "omega_run_id": "run_5250b37e-db55-413f-9ffa-c6e02ff3c6cd"
+    },
+    "patch": {
+      "at": "2026-12-22T18:26:45.017+00:00",
+      "model_steps": 4,
+      "tool_calls": 6,
+      "candidate_sha256": "1efc618f14f3a5ce10afff64aebc9c0218b30320b36e6bca2ba173d2fda00607"
+    },
+    "verification": {
+      "at": "2026-12-22T18:26:50.594+00:00",
+      "omega_run_id": "run_bb6c241e-6466-4e03-8da7-9492abf2e464",
+      "status": "pass",
+      "candidate_sha256": "1efc618f14f3a5ce10afff64aebc9c0218b30320b36e6bca2ba173d2fda00607"
+    }
+  },
+  "scenario": "double-fulfillment",
+  "contract_sha256": "73b402aaebbf13c7edb62bd3abe892b58bc45f30a765897c2b4b21732301d6f1"
+}

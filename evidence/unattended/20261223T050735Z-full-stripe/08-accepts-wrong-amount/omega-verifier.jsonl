@@ -1,0 +1,4 @@
+{"protocol":"omega-events/v1","type":"run.started","at":"2026-12-23T06:43:27.576Z","run_id":"run_c4a55424-2d83-4ae1-a15d-ef51a348f41c","model":"gpt-5.6-terra"}
+{"protocol":"omega-events/v1","type":"tool.started","at":"2026-12-23T06:43:29.545Z","tool":"samaritan_verify_candidate"}
+{"protocol":"omega-events/v1","type":"tool.completed","at":"2026-12-23T06:43:30.293Z","tool":"samaritan_verify_candidate","status":"pass"}
+{"protocol":"omega-events/v1","type":"run.finished","at":"2026-12-23T06:43:33.132Z","status":"completed","output":"Verifier result: **pass** (provider: `offline-test-double`).\n\nAll seven checks passed:\n- app.pending_before_delivery\n- app.success\n- app.duplicate\n- app.decline\n- app.rejects_invalid_events\n- provider.success\n- provider.decline"}

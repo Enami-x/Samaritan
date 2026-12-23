@@ -1,0 +1,16 @@
+{
+  "case": "15-fulfills-declined",
+  "completed": {
+    "baseline": {
+      "at": "2026-12-22T23:21:32.573+00:00",
+      "failed_checks": [
+        "app.decline",
+        "app.rejects_invalid_events"
+      ],
+      "evidence_sha256": "b879fe6aade7fb3618e9a8a74b867c59a404a201d3531f1483d80704c806f7d6"
+    }
+  },
+  "scenario": "fulfills-declined",
+  "provider": "stripe",
+  "contract_sha256": "8777f02bdbfeccc1610460e7a04169ee2c64c70a2d353d1b4dbb4d297c92c0ae"
+}

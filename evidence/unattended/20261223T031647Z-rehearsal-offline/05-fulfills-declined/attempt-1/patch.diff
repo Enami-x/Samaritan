@@ -1,0 +1,46 @@
+--- a/order_app.py
++++ b/order_app.py
+@@ -24,18 +24,28 @@
+ 
+ 
+ def fulfill(db, event):
+-    intent = event["data"]["object"]
+-    if event["livemode"] is not False:
++    if not isinstance(event, dict) or event.get("livemode") is not False:
+         return
+-    order_id = intent["metadata"]["order_id"]
++    try:
++        intent = event["data"]["object"]
++        order_id = intent["metadata"]["order_id"]
++        intent_id = intent["id"]
++        currency = intent["currency"]
++        amount = intent["amount_received"]
++        event_id = event["id"]
++    except (KeyError, TypeError):
++        return
++    if (not all(isinstance(value, str) for value in (order_id, intent_id, currency, event_id))
++            or type(amount) is not int or not -(2**63) <= amount < 2**63):
++        return
+     updated = db.execute(
+         """UPDATE orders SET state = 'paid'
+-           WHERE id = ? AND intent = ? AND currency = ?
++           WHERE id = ? AND intent = ? AND currency = ? AND amount = ?
+            AND state = 'pending'""",
+-        (order_id, intent["id"], intent["currency"]),
++        (order_id, intent_id, currency, amount),
+     ).rowcount
+     if updated:
+-        db.execute("INSERT INTO fulfillments VALUES (?, ?)", (order_id, event["id"]))
++        db.execute("INSERT INTO fulfillments VALUES (?, ?)", (order_id, event_id))
+ 
+ 
+ def main():
+--- a/webhook.py
++++ b/webhook.py
+@@ -2,5 +2,5 @@
+ 
+ 
+ def on_event(event, fulfill):
+-    if event["type"].startswith("payment_intent."):
++    if isinstance(event, dict) and event.get("type") == "payment_intent.succeeded":
+         fulfill(event)

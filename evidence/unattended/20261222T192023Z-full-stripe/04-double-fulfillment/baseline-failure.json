@@ -1,0 +1,20 @@
+[
+  {
+    "check": "app.duplicate",
+    "passed": false,
+    "observed": {
+      "order_count": 2,
+      "order": [
+        "pi_3UpYdUA2TDEaXV8g0IrbwL3g",
+        1250,
+        "usd",
+        "paid"
+      ],
+      "fulfillment_count": 2,
+      "fulfillment_events": [
+        "evt_3UpYdUA2TDEaXV8g02XNiYHB",
+        "evt_3UpYdUA2TDEaXV8g02XNiYHB"
+      ]
+    }
+  }
+]

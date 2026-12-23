@@ -1,0 +1,4 @@
+{"protocol":"omega-events/v1","type":"run.started","at":"2026-12-22T16:30:33.568Z","run_id":"run_80b25a20-c41c-4859-9de6-e5f0fe9c12d9","model":"gpt-5.6-terra"}
+{"protocol":"omega-events/v1","type":"tool.started","at":"2026-12-22T16:30:35.343Z","tool":"samaritan_verify_candidate"}
+{"protocol":"omega-events/v1","type":"tool.completed","at":"2026-12-22T16:30:36.191Z","tool":"samaritan_verify_candidate","status":"pass"}
+{"protocol":"omega-events/v1","type":"run.finished","at":"2026-12-22T16:30:39.485Z","status":"completed","output":"Verifier returned `status: pass`.\n\nAll six checks passed:\n- app pending before delivery\n- app success\n- app duplicate\n- app decline\n- provider success\n- provider decline"}

@@ -1,0 +1,14 @@
+{"at": "2026-12-22T16:29:47.172+00:00", "case": "payment-webhook-demo", "pid": 12120, "event": "started", "next_stage": "baseline", "completed": []}
+{"at": "2026-12-22T16:29:48.014+00:00", "case": "payment-webhook-demo", "pid": 12120, "event": "checkpoint_preparing", "stage": "baseline"}
+{"at": "2026-12-22T16:29:48.014+00:00", "case": "payment-webhook-demo", "pid": 12120, "event": "checkpoint_saved", "stage": "baseline", "failed_check": "app.success", "evidence_sha256": "65b1c6f099c16568ab2b56a73008997ddd1a0f1115bc61e523e545f89572ead1"}
+{"at": "2026-12-22T16:29:53.366+00:00", "case": "payment-webhook-demo", "pid": 12120, "event": "checkpoint_preparing", "stage": "investigation"}
+{"at": "2026-12-22T16:29:53.367+00:00", "case": "payment-webhook-demo", "pid": 12120, "event": "checkpoint_saved", "stage": "investigation", "omega_run_id": "run_368d4c89-808d-4e43-9b00-f6dafe6a38b2"}
+{"at": "2026-12-22T16:30:22.572+00:00", "case": "payment-webhook-demo", "pid": 12120, "event": "checkpoint_preparing", "stage": "patch"}
+{"at": "2026-12-22T16:30:22.573+00:00", "case": "payment-webhook-demo", "pid": 12120, "event": "checkpoint_saved", "stage": "patch", "model_steps": 4, "tool_calls": 6, "candidate_sha256": "3ed9e605550d0add1856a581d704e90c99f08175c6bf71f2bdb654c4f918cbd6"}
+{"at": "2026-12-22T16:30:22.573+00:00", "case": "payment-webhook-demo", "pid": 12120, "event": "waiting_for_stop", "next_stage": "verification", "candidate_sha256": "3ed9e605550d0add1856a581d704e90c99f08175c6bf71f2bdb654c4f918cbd6"}
+{"at": "2026-12-22T16:30:22.573+00:00", "case": "payment-webhook-demo", "pid": 12120, "event": "interrupted", "signal": "SIGTERM", "next_stage": "verification", "candidate_sha256": "3ed9e605550d0add1856a581d704e90c99f08175c6bf71f2bdb654c4f918cbd6"}
+{"at": "2026-12-22T16:30:32.958+00:00", "case": "payment-webhook-demo", "pid": 12211, "event": "resumed", "next_stage": "verification", "completed": ["baseline", "investigation", "patch"], "candidate_sha256": "3ed9e605550d0add1856a581d704e90c99f08175c6bf71f2bdb654c4f918cbd6"}
+{"at": "2026-12-22T16:30:32.959+00:00", "case": "payment-webhook-demo", "pid": 12211, "event": "verifying_saved_patch", "candidate_sha256": "3ed9e605550d0add1856a581d704e90c99f08175c6bf71f2bdb654c4f918cbd6"}
+{"at": "2026-12-22T16:30:39.499+00:00", "case": "payment-webhook-demo", "pid": 12211, "event": "checkpoint_preparing", "stage": "verification"}
+{"at": "2026-12-22T16:30:39.500+00:00", "case": "payment-webhook-demo", "pid": 12211, "event": "checkpoint_saved", "stage": "verification", "omega_run_id": "run_80b25a20-c41c-4859-9de6-e5f0fe9c12d9", "status": "pass", "candidate_sha256": "3ed9e605550d0add1856a581d704e90c99f08175c6bf71f2bdb654c4f918cbd6"}
+{"at": "2026-12-22T16:30:39.500+00:00", "case": "payment-webhook-demo", "pid": 12211, "event": "verdict", "status": "pass", "baseline_failed": "app.success", "patched_report": "patched.json", "patch": "patch.diff"}

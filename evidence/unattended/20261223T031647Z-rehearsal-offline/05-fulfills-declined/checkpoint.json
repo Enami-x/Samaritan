@@ -1,0 +1,59 @@
+{
+  "case": "05-fulfills-declined",
+  "completed": {
+    "baseline": {
+      "at": "2026-12-23T03:20:02.648+00:00",
+      "failed_checks": [
+        "app.decline",
+        "app.rejects_invalid_events"
+      ],
+      "evidence_sha256": "6841894720dc82fe08e195ccd064747f5e767b0ac708b07d696ec59fc098f4f0"
+    },
+    "investigation": {
+      "at": "2026-12-23T03:21:19.824+00:00",
+      "omega_run_id": "run_543a0e68-4594-4f61-8634-6a835e93d9b2"
+    },
+    "patch": {
+      "at": "2026-12-23T03:21:59.108+00:00",
+      "model_steps": 3,
+      "tool_calls": 3,
+      "candidate_sha256": "6a0210575d86181859d2646862df1e652627b2fe7025ef938e2b10ba8075ffa3"
+    },
+    "verification": {
+      "at": "2026-12-23T03:22:04.071+00:00",
+      "omega_run_id": "run_10826fe5-1e3b-4563-9f35-9f71aea01637",
+      "status": "pass",
+      "candidate_sha256": "6a0210575d86181859d2646862df1e652627b2fe7025ef938e2b10ba8075ffa3"
+    }
+  },
+  "scenario": "fulfills-declined",
+  "provider": "offline",
+  "contract_sha256": "8777f02bdbfeccc1610460e7a04169ee2c64c70a2d353d1b4dbb4d297c92c0ae",
+  "rejected": [
+    {
+      "directory": "attempt-1",
+      "report": "patched.json",
+      "failed_checks": [
+        "app.rejects_invalid_events"
+      ],
+      "stages": {
+        "investigation": {
+          "at": "2026-12-23T03:20:17.497+00:00",
+          "omega_run_id": "run_d60acf87-b524-4291-857a-c3dfcc32039a"
+        },
+        "patch": {
+          "at": "2026-12-23T03:20:56.707+00:00",
+          "model_steps": 3,
+          "tool_calls": 3,
+          "candidate_sha256": "02e6d892b910c7cab332fc6ac97147c216361242d8805f0980be5697f81123f6"
+        },
+        "verification": {
+          "at": "2026-12-23T03:21:02.329+00:00",
+          "omega_run_id": "run_aac214b5-d687-4919-9977-9339a4440a0e",
+          "status": "fail",
+          "candidate_sha256": "02e6d892b910c7cab332fc6ac97147c216361242d8805f0980be5697f81123f6"
+        }
+      }
+    }
+  ]
+}

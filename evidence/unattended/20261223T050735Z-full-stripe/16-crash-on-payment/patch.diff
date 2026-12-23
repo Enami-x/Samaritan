@@ -1,0 +1,15 @@
+--- a/webhook.py
++++ b/webhook.py
+@@ -2,5 +2,10 @@
+ 
+ 
+ def on_event(event, fulfill):
+-    if event["type"] == "payment_intent.succeeded":
+-        fulfill(event)
++    if event["type"] != "payment_intent.succeeded":
++        return
++
++    intent = dict(event["data"]["object"])
++    intent["amount"] = intent["amount_received"]
++    adapted_event = dict(event, data={"object": intent})
++    fulfill(adapted_event)

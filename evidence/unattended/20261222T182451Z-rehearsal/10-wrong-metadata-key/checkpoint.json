@@ -1,0 +1,30 @@
+{
+  "case": "10-wrong-metadata-key",
+  "completed": {
+    "baseline": {
+      "at": "2026-12-22T18:35:07.372+00:00",
+      "failed_checks": [
+        "app.success"
+      ],
+      "evidence_sha256": "030cfa56f312df795a6903316b34474912110bf93e9eebc7f44049a16e17bf91"
+    },
+    "investigation": {
+      "at": "2026-12-22T18:38:17.104+00:00",
+      "omega_run_id": "run_f22c8d56-8be4-4b35-93d8-13d3e070d9f7"
+    },
+    "patch": {
+      "at": "2026-12-22T18:38:49.310+00:00",
+      "model_steps": 4,
+      "tool_calls": 6,
+      "candidate_sha256": "e917f043ea2446f1ffb424faa3628db20bc2286b8b64ace0efef89c26ea8ce10"
+    },
+    "verification": {
+      "at": "2026-12-22T18:38:54.632+00:00",
+      "omega_run_id": "run_2b35850b-18e8-41ba-b5cb-86df7a090a08",
+      "status": "pass",
+      "candidate_sha256": "e917f043ea2446f1ffb424faa3628db20bc2286b8b64ace0efef89c26ea8ce10"
+    }
+  },
+  "scenario": "wrong-metadata-key",
+  "contract_sha256": "df61de4cc983ea54d2c144f2237d4846f19987ef3939c1861c31e0669ec1ab0d"
+}
